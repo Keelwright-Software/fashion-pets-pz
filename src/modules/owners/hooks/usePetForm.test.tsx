@@ -229,7 +229,8 @@ describe("usePetForm", () => {
     expect(create.mock.calls[0][0].lastVisitDate).toBeUndefined();
   });
 
-  it("rejects a future last visit before calling the API", async () => {
+  it("accepts a future last visit and sends it to the API", async () => {
+    create.mockResolvedValue({ ...REX, id: "new" });
     const { result } = renderHook(
       () => usePetForm({ ownerId: "o1", existingPets: [], onClose: vi.fn() }),
       { wrapper: createWrapper() },
@@ -243,8 +244,9 @@ describe("usePetForm", () => {
       await result.current.handleSubmit(fakeSubmitEvent());
     });
 
-    expect(result.current.errors.lastVisitDate).toBeTruthy();
-    expect(create).not.toHaveBeenCalled();
+    await waitFor(() => expect(create).toHaveBeenCalled());
+    expect(result.current.errors.lastVisitDate).toBeUndefined();
+    expect(create.mock.calls[0][0].lastVisitDate).toBe("2999-01-01");
   });
 
   it("requires confirming the aggressive flag before it's set", () => {
