@@ -240,7 +240,6 @@ export function PetForm({ pet = null, owner, existingPets, onSaved, onClose }: P
               <input
                 type="date"
                 id="pf-last-visit"
-                max={todayIso}
                 aria-describedby="pf-last-visit-hint"
                 {...register("lastVisitDate")}
               />
@@ -248,7 +247,7 @@ export function PetForm({ pet = null, owner, existingPets, onSaved, onClose }: P
                 {pet?.lastAppointmentDate
                   ? `${lastAppointmentLabel(pet.lastAppointmentDate, todayIso)}. `
                   : ""}
-                Se guarda como una cita completada.
+                Puede ser pasada o futura: es la base para programar las siguientes.
               </span>
               <span className="error-msg">{errors.lastVisitDate?.message}</span>
             </div>
