@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-import { toISODate } from "./date-utils";
 import { isGroomingUnit, MAX_GROOMING_EVERY } from "./grooming-frequency";
 
 // Mismas reglas que Fashion_Pets_PZ-API/src/pets/dto/pet.schema.ts — repos
@@ -21,18 +20,12 @@ export const petFormSchema = z
     groomingEvery: z.string(),
     groomingUnit: z.string(),
     avgServiceDuration: z.string(),
-    // Última visita (opcional): el API la guarda como una cita completada.
+    // Última cita (opcional), pasada o futura: la base desde la que
+    // "Programar agenda" calcula las siguientes. El API la guarda como cita
+    // completada si ya pasó, o programada si es futura.
     lastVisitDate: z.string(),
   })
   .superRefine((v, ctx) => {
-    // El API vuelve a chequearlo con la fecha de la tienda.
-    if (v.lastVisitDate && v.lastVisitDate > toISODate(new Date())) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["lastVisitDate"],
-        message: "No puede ser una fecha futura. Las citas próximas se crean desde la agenda.",
-      });
-    }
     if (v.groomingUnit && isGroomingUnit(v.groomingUnit)) {
       const every = Number(v.groomingEvery);
       const max = MAX_GROOMING_EVERY[v.groomingUnit];
