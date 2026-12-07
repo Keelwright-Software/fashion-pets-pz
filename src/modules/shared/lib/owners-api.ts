@@ -82,4 +82,6 @@ export const ownersApi = {
       .then(toOwner),
   update: (id: string, input: OwnerInput) =>
     apiClient.patch<OwnerRecord>(`/owners/${id}`, toBody(input)).then(toOwner),
+  // Borra también sus mascotas, y con ellas sus citas y su lista de espera.
+  remove: (id: string) => apiClient.delete<void>(`/owners/${id}`),
 };
