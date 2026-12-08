@@ -25,7 +25,7 @@ export interface SearchResult extends SelectedPet {
 // Mascotas que van juntas (pedido del usuario, 2026-12-07): armar, editar y
 // quitar grupos. La mascota se busca por nombre en el servidor (hay más de
 // las 100 que trae una página).
-export function usePetGroupsSection() {
+export function usePetGroupsView() {
   const queryClient = useQueryClient();
   const { groups, byPetId, loading, error: loadError, reload } = usePetGroups();
 
