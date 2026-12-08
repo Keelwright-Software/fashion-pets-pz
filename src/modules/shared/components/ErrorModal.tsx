@@ -17,20 +17,15 @@ interface ErrorModalProps {
 // (ícono, título, texto, botón) en vez del layout título-izq/cerrar-der
 // de ModalHeader, que acá no aplica.
 export function ErrorModal({
-  title = "Ups...",
+  title = "Algo salió mal",
   message,
   onClose,
   actionLabel = "Entendido",
 }: ErrorModalProps) {
   return (
     <Modal onClose={onClose}>
-      <div style={{ position: "relative", textAlign: "center" }}>
-        <button
-          className="modal-close"
-          onClick={onClose}
-          aria-label="Cerrar"
-          style={{ position: "absolute", top: 0, right: 0 }}
-        >
+      <div className="error-modal-head">
+        <button className="modal-close" onClick={onClose} aria-label="Cerrar">
           <CloseIcon size={18} />
         </button>
         <div className="error-modal-icon">
@@ -38,10 +33,8 @@ export function ErrorModal({
         </div>
         <h2 className="text-h2">{title}</h2>
       </div>
-      <p className="modal-body-text" style={{ textAlign: "center", marginTop: "var(--space-3)" }}>
-        {message}
-      </p>
-      <div className="modal-actions" style={{ justifyContent: "center" }}>
+      <p className="modal-body-text mt-3 text-center">{message}</p>
+      <div className="modal-actions modal-actions-center">
         <button className="btn btn-primary" onClick={onClose}>
           {actionLabel}
         </button>

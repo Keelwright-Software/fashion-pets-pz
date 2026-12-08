@@ -51,12 +51,12 @@ export function WaitingListForm(props: WaitingListFormProps) {
           </p>
         ) : null}
         {f.missingSize ? (
-          <p className="text-small" role="alert" style={{ color: "var(--color-danger)" }}>
+          <p className="text-small text-danger" role="alert">
             Esta mascota no tiene tamaño. Cargáselo en su ficha antes de agregarla.
           </p>
         ) : null}
 
-        <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+        <div className="inline-actions inline-actions-loose">
           <div className="field">
             <label htmlFor="wl-start">Desde (opcional)</label>
             <input type="date" id="wl-start" {...f.register("preferredStartDate")} />
@@ -72,7 +72,7 @@ export function WaitingListForm(props: WaitingListFormProps) {
         </p>
 
         {f.error ? (
-          <p className="text-small" role="alert" style={{ color: "var(--color-danger)" }}>
+          <p className="text-small text-danger" role="alert">
             {f.error}
           </p>
         ) : null}

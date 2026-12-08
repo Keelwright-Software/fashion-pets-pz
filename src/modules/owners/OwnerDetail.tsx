@@ -102,9 +102,9 @@ export function OwnerDetail({ ownerId }: { ownerId: string }) {
 
       <div className="owner-detail-grid">
         <div className="card">
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div className="section-head">
             <h2 className="text-h2">{owner.name}</h2>
-            <div style={{ display: "flex", gap: 4 }}>
+            <div className="inline-actions inline-actions-tight">
               <button className="btn btn-text btn-sm" onClick={() => setEditingOwner(true)}>
                 Editar
               </button>
@@ -119,7 +119,7 @@ export function OwnerDetail({ ownerId }: { ownerId: string }) {
               (owner.lat != null ? "Punto marcado en el mapa" : "Sin dirección registrada")}
           </p>
           {owner.address && !isInServiceArea(owner) ? (
-            <p className="text-small" style={{ color: "var(--color-accent-text)" }}>
+            <p className="text-small text-warning">
               No se pudo ubicar esta dirección en Costa Rica: agregale el distrito o una referencia
               para que entre en la ruta de pickups.
             </p>
@@ -131,13 +131,10 @@ export function OwnerDetail({ ownerId }: { ownerId: string }) {
           <WhatsAppButton result={whatsApp} label="Enviar por WhatsApp (todas las próximas)" />
           {upcoming.length ? (
             <>
-              <h3 className="text-h3" style={{ marginTop: 16 }}>
-                Próximas citas
-              </h3>
+              <h3 className="text-h3 mt-4">Próximas citas</h3>
               {upcoming.map((a) => (
                 <div
-                  className="data-row"
-                  style={{ padding: "8px 10px", cursor: "pointer" }}
+                  className="data-row data-row-compact"
                   key={a.id}
                   onClick={() => openAppointment(a.id)}
                 >
@@ -148,21 +145,12 @@ export function OwnerDetail({ ownerId }: { ownerId: string }) {
               ))}
             </>
           ) : (
-            <p className="text-small" style={{ marginTop: 16 }}>
-              Sin próximas citas.
-            </p>
+            <p className="text-small mt-4">Sin próximas citas.</p>
           )}
         </div>
 
         <div>
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              marginBottom: 12,
-            }}
-          >
+          <div className="section-head mb-3">
             <h2 className="text-h2">Mascotas</h2>
             <button className="btn btn-primary btn-sm" onClick={() => setPetModal("new")}>
               + Agregar mascota
@@ -195,11 +183,11 @@ export function OwnerDetail({ ownerId }: { ownerId: string }) {
                         {lastAppointmentLabel(p.lastAppointmentDate, todayIso)}
                       </span>
                       {notOnMap ? (
-                        <span className="text-small" style={{ color: "var(--color-accent-text)" }}>
+                        <span className="text-small text-warning">
                           No se pudo ubicar en el mapa — revisá la dirección.
                         </span>
                       ) : null}
-                      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 4 }}>
+                      <div className="badge-row">
                         <SizeBadge size={p.size} />
                         {p.isAggressive ? <AggressiveBadge /> : null}
                         {p.needsPickup ? <PickupBadge /> : null}

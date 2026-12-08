@@ -54,7 +54,7 @@ export function useAgendaView() {
   let weekDays: string[] | null = null;
 
   if (view === "day") {
-    label = `${MONTH_NAMES[anchorDate.getMonth()]} ${anchorDate.getDate()}, ${anchorDate.getFullYear()}`;
+    label = `${anchorDate.getDate()} de ${MONTH_NAMES[anchorDate.getMonth()].toLowerCase()} de ${anchorDate.getFullYear()}`;
   } else if (view === "week") {
     const monday = new Date(anchorDate);
     monday.setDate(anchorDate.getDate() - ((anchorDate.getDay() + 6) % 7));

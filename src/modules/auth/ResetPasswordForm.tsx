@@ -5,6 +5,7 @@ import { PasswordInput } from "@/modules/shared/components/PasswordInput";
 import { PawPrintsSpinner } from "@/modules/shared/components/PawPrintsSpinner";
 
 import { useResetPasswordForm } from "./hooks/useResetPasswordForm";
+import { PawMark } from "@/modules/shared/components/PawMark";
 
 // Pantalla a la que Supabase redirige desde el email de recuperación —
 // mismo look que LoginForm. Al guardar, cierra la sesión de recuperación
@@ -25,7 +26,9 @@ export function ResetPasswordForm() {
     <section className="screen-login">
       <form className="login-card card" onSubmit={handleSubmit}>
         <div className="login-brand">
-          <span className="login-brand-mark">🐾</span>
+          <span className="brand-mark">
+            <PawMark size={32} />
+          </span>
           <h1 className="login-title">Agenda</h1>
           <p className="login-subtitle">Elegí una contraseña nueva</p>
         </div>

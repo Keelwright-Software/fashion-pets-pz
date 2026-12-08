@@ -75,9 +75,7 @@ export function AppointmentForm({
           onClose={onClose}
         />
         {fromWaitingList ? (
-          <p className="text-small" style={{ marginTop: 0 }}>
-            Al guardar, la mascota sale de la lista de espera.
-          </p>
+          <p className="text-small mt-0">Al guardar, la mascota sale de la lista de espera.</p>
         ) : null}
         <form onSubmit={handleSubmit}>
           <div className={`field ${errors.petId ? "has-error" : ""}`}>
