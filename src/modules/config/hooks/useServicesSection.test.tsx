@@ -66,9 +66,6 @@ describe("useServicesSection (Épica 8)", () => {
       result.current
         .register("durationExtraLargeMinutes")
         .onChange({ target: { value: "15", name: "durationExtraLargeMinutes" } });
-      result.current
-        .register("maxPetsPerDay")
-        .onChange({ target: { value: "3", name: "maxPetsPerDay" } });
     });
     await act(async () => {
       await result.current.handleSubmit(submitEvent());
@@ -80,7 +77,8 @@ describe("useServicesSection (Épica 8)", () => {
       durationSmallMinutes: 10,
       durationMediumMinutes: 10,
       durationExtraLargeMinutes: 15,
-      maxPetsPerDay: 3,
+      // Nace con cupo 1; se ajusta en la card Capacidad.
+      maxPetsPerDay: 1,
     });
     await waitFor(() => expect(result.current.editing).toBeNull());
   });
@@ -96,20 +94,9 @@ describe("useServicesSection (Épica 8)", () => {
 
     await waitFor(() => expect(update).toHaveBeenCalled());
     expect(update.mock.calls[0]?.[0]).toBe("svc-bath");
+    // El cupo no se edita acá: vive en la card Capacidad.
+    expect(update.mock.calls[0]?.[1]).not.toHaveProperty("maxPetsPerDay");
     expect(create).not.toHaveBeenCalled();
-  });
-
-  it("asks for the daily cap when editing a service created before it existed", async () => {
-    const { result } = renderHook(() => useServicesSection(), { wrapper });
-    await waitFor(() => expect(result.current.services).toHaveLength(1));
-
-    act(() => result.current.openEdit({ ...BATH, maxPetsPerDay: null }));
-    await act(async () => {
-      await result.current.handleSubmit(submitEvent());
-    });
-
-    expect(result.current.errors.maxPetsPerDay?.message).toBe("Ingresá cuántas mascotas por día.");
-    expect(update).not.toHaveBeenCalled();
   });
 
   it("deactivates instead of deleting", async () => {
@@ -133,7 +120,6 @@ describe("useServicesSection (Épica 8)", () => {
         "durationSmallMinutes",
         "durationMediumMinutes",
         "durationExtraLargeMinutes",
-        "maxPetsPerDay",
       ] as const) {
         result.current.register(f).onChange({ target: { value: "30", name: f } });
       }

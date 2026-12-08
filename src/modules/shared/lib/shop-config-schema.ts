@@ -14,24 +14,23 @@ function positiveIntegerIssue(value: string): string | null {
   return null;
 }
 
+// Un cupo diario: entero positivo, con un mensaje propio si está vacío.
+function dailyCapField(emptyMessage: string) {
+  return z
+    .string()
+    .trim()
+    .superRefine((value, ctx) => {
+      const issue = value === "" ? emptyMessage : positiveIntegerIssue(value);
+      if (issue) ctx.addIssue({ code: "custom", message: issue });
+    });
+}
+
+// Card "Capacidad": todos los cupos en un solo lugar. No hay un cupo general:
+// la capacidad del día es la suma del de Grooming completo y el de cada
+// servicio activo del catálogo (`services`, por id de servicio).
 export const capacityFormSchema = z.object({
-  maxPetsPerDay: z
-    .string()
-    .trim()
-    .superRefine((value, ctx) => {
-      const issue =
-        value === "" ? "Ingresá el máximo de mascotas por día." : positiveIntegerIssue(value);
-      if (issue) ctx.addIssue({ code: "custom", message: issue });
-    }),
-  // Cupo propio de Grooming completo (los servicios del catálogo tienen el suyo).
-  maxFullGroomPerDay: z
-    .string()
-    .trim()
-    .superRefine((value, ctx) => {
-      const issue =
-        value === "" ? "Ingresá cuántos grooming completos por día." : positiveIntegerIssue(value);
-      if (issue) ctx.addIssue({ code: "custom", message: issue });
-    }),
+  maxFullGroomPerDay: dailyCapField("Ingresá cuántos grooming completos por día."),
+  services: z.record(z.string(), dailyCapField("Ingresá cuántas mascotas por día.")),
 });
 
 export type CapacityFormValues = z.infer<typeof capacityFormSchema>;

@@ -28,7 +28,7 @@ export interface ShopConfigImpact {
 export interface ShopConfigImpactParams {
   openTime?: string;
   closeTime?: string;
-  maxPetsPerDay?: number;
+  maxFullGroomPerDay?: number;
   openWeekdays?: string[];
 }
 
