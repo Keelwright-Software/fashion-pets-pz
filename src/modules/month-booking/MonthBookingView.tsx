@@ -40,7 +40,7 @@ export function MonthBookingView() {
         </div>
       </div>
 
-      <p className="text-small">
+      <p className="text-small month-booking-intro">
         Elegí las fechas de cada mascota. La hora se asigna sola, detrás de la última cita del día.
       </p>
 
@@ -58,14 +58,14 @@ export function MonthBookingView() {
           {v.pets.length === 0 ? (
             <div className="empty-state">A ninguna mascota le toca grooming este mes.</div>
           ) : (
-            <div className="data-table">
+            <div className="data-table month-booking-list">
               {v.pets.map((pet) => (
                 <PetRow key={pet.petId} pet={pet} v={v} />
               ))}
             </div>
           )}
           {v.hiddenCount > 0 || v.showAll ? (
-            <label className="field-inline month-booking-toggle">
+            <label className="month-booking-toggle">
               <input
                 type="checkbox"
                 checked={v.showAll}
@@ -136,7 +136,7 @@ function PetRow({ pet, v }: { pet: MonthBookingPet; v: ReturnType<typeof useMont
           const state = entry.error ? "has-error" : warning ? "has-warning" : "";
           return (
             <div className={`field-row month-booking-entry ${state}`} key={entry.key}>
-              <div className={`field ${state}`}>
+              <div className={`field month-booking-date ${state}`}>
                 <label htmlFor={`mb-date-${entry.key}`}>Fecha</label>
                 <input
                   type="date"
@@ -147,7 +147,7 @@ function PetRow({ pet, v }: { pet: MonthBookingPet; v: ReturnType<typeof useMont
                   onChange={(e) => v.updateEntry(entry.key, { date: e.target.value })}
                 />
               </div>
-              <div className="field">
+              <div className="field month-booking-service">
                 <label htmlFor={`mb-service-${entry.key}`}>Servicio</label>
                 <select
                   id={`mb-service-${entry.key}`}
@@ -179,7 +179,7 @@ function PetRow({ pet, v }: { pet: MonthBookingPet; v: ReturnType<typeof useMont
             </div>
           );
         })}
-        <button className="btn btn-text btn-sm" onClick={() => v.addEntry(pet)}>
+        <button className="btn btn-text btn-sm month-booking-add" onClick={() => v.addEntry(pet)}>
           + Agregar fecha
         </button>
       </div>
