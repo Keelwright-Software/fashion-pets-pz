@@ -6,7 +6,7 @@ import { WalkingDogLoader } from "@/modules/shared/components/WalkingDogLoader";
 import { formatDateLong } from "@/modules/shared/lib/date-utils";
 import type {
   SchedulingPetNote,
-  SchedulingWaitlistNote,
+  SchedulingUnplacedNote,
 } from "@/modules/shared/lib/scheduling-api";
 
 import type { useGenerateYear } from "./hooks/useGenerateYear";
@@ -35,17 +35,19 @@ function NoteList({ title, notes }: { title: string; notes: SchedulingPetNote[] 
   );
 }
 
-function WaitlistList({ notes }: { notes: SchedulingWaitlistNote[] }) {
+// Nadie va a la lista de espera: un ciclo sin ningún día posible hasta fin de
+// año (p. ej. un día fijo en que la tienda cierra) solo se informa.
+function UnplacedList({ year, notes }: { year: number; notes: SchedulingUnplacedNote[] }) {
   if (notes.length === 0) return null;
   return (
     <>
       <p className="modal-body-text">
-        <strong>A lista de espera</strong> (algún ciclo no encontró lugar):
+        <strong>Sin lugar en {year}</strong> (revisá su día fijo o los bloqueos):
       </p>
       <ul className="modal-body-text">
         {notes.map((n) => (
           <li key={n.petId}>
-            {n.petName}: desde el {formatDateLong(n.dueDate)}
+            {n.petName}: desde el {formatDateLong(n.dueDate)}. {n.reason}
           </li>
         ))}
       </ul>
@@ -69,7 +71,7 @@ export function GenerateYearModal({ g }: { g: GenerateYear }) {
           title="Necesitan revisión manual (las demás mascotas no se afectaron)"
           notes={r.failed}
         />
-        <WaitlistList notes={r.waitlist} />
+        <UnplacedList year={r.targetYear} notes={r.unplaced} />
         <NoteList title="Salteadas" notes={r.skipped} />
         {g.refreshFailed ? (
           <p className="modal-body-text text-small">
@@ -126,7 +128,7 @@ export function GenerateYearModal({ g }: { g: GenerateYear }) {
               </>
             )}
           </p>
-          <WaitlistList notes={p.waitlist} />
+          <UnplacedList year={p.targetYear} notes={p.unplaced} />
           <NoteList title="Se van a saltear" notes={p.skipped} />
           {g.runError ? <p className="error-msg">{g.runError}</p> : null}
           <div className="modal-actions">
@@ -136,7 +138,7 @@ export function GenerateYearModal({ g }: { g: GenerateYear }) {
             <button
               className={`btn btn-primary ${g.running ? "btn-loading" : ""}`}
               onClick={g.confirm}
-              disabled={g.running || (p.appointmentsToCreate === 0 && p.waitlist.length === 0)}
+              disabled={g.running || p.appointmentsToCreate === 0}
             >
               {g.running ? <PawPrintsSpinner /> : "Confirmar"}
             </button>

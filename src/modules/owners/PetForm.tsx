@@ -18,6 +18,7 @@ import { SIZE_LABEL } from "@/modules/shared/lib/labels";
 import type { Owner, Pet, PetSize } from "@/modules/shared/types";
 
 import { usePetForm } from "./hooks/usePetForm";
+import { FormDatePicker } from "@/modules/shared/components/FormDatePicker";
 
 interface PetFormProps {
   pet?: Pet | null;
@@ -62,6 +63,7 @@ export function PetForm({ pet = null, owner, existingPets, onSaved, onClose }: P
     regenerateAppointments,
     cancelFrequencyConflict,
     handleSubmit,
+    control,
   } = usePetForm({ pet, ownerId: owner.id, existingPets, onSaved, onClose });
   const todayIso = toISODate(new Date());
 
@@ -234,11 +236,13 @@ export function PetForm({ pet = null, owner, existingPets, onSaved, onClose }: P
             </div>
             <div className={`field ${errors.lastVisitDate ? "has-error" : ""}`}>
               <label htmlFor="pf-last-visit">Última cita (opcional)</label>
-              <input
-                type="date"
+              <FormDatePicker
+                control={control}
+                name="lastVisitDate"
                 id="pf-last-visit"
                 aria-describedby="pf-last-visit-hint"
-                {...register("lastVisitDate")}
+                placeholder="Sin fecha"
+                clearable
               />
               <span id="pf-last-visit-hint" className="hint">
                 {pet?.lastAppointmentDate

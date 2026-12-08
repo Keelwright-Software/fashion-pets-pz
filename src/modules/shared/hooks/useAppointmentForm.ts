@@ -65,6 +65,7 @@ export function useAppointmentForm({
 
   const {
     register,
+    control,
     handleSubmit,
     watch,
     setValue,
@@ -273,6 +274,7 @@ export function useAppointmentForm({
   return {
     editing,
     register,
+    control,
     registerDuration: register("durationMinutes", { onChange: () => setDurationTouched(true) }),
     errors,
     petOptions,
@@ -286,6 +288,7 @@ export function useAppointmentForm({
     handleServiceChange,
     hoursError,
     closedDayError,
+    openWeekdays,
     dayDeviationWarning,
     companionNames: offerMoveCompanions ? companions.names : null,
     companionCount: companions.appointments.length,

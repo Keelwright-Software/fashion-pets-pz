@@ -30,14 +30,15 @@ export function useWaitingListForm({ entry, existing, onEditExisting, onClose }:
   const [suggestion, setSuggestion] = useState<string | null>(null);
   const { pets, petOptions, loading: petsLoading } = usePetOptions();
 
-  const { register, handleSubmit, setValue, watch, formState } = useForm<WaitingListFormValues>({
-    resolver: zodResolver(waitingListFormSchema),
-    defaultValues: {
-      petId: entry?.petId ?? "",
-      preferredStartDate: entry?.preferredStartDate ?? "",
-      preferredEndDate: entry?.preferredEndDate ?? "",
-    },
-  });
+  const { register, control, handleSubmit, setValue, watch, formState } =
+    useForm<WaitingListFormValues>({
+      resolver: zodResolver(waitingListFormSchema),
+      defaultValues: {
+        petId: entry?.petId ?? "",
+        preferredStartDate: entry?.preferredStartDate ?? "",
+        preferredEndDate: entry?.preferredEndDate ?? "",
+      },
+    });
   const petId = watch("petId");
   const pet = pets.find((p) => p.id === petId) ?? null;
   const duplicate = editing ? null : (existing.find((e) => e.petId === petId) ?? null);
@@ -92,6 +93,7 @@ export function useWaitingListForm({ entry, existing, onEditExisting, onClose }:
   return {
     editing,
     register,
+    control,
     errors: formState.errors,
     petOptions,
     petsLoading,
