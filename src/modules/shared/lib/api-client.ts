@@ -27,6 +27,26 @@ export function toQueryString<T extends Record<string, string | number | undefin
   return qs ? `?${qs}` : "";
 }
 
+// Máximo de `limit` que acepta PaginationQueryDto en el backend (@Max(100)).
+export const MAX_PAGE_SIZE = 100;
+
+// Trae todas las páginas de un listado paginado (GET /pets, GET /owners) y
+// las concatena. Para los mapas id -> entidad y los selectores que necesitan
+// el catálogo completo: con una sola página de 100, producción (más de 100
+// mascotas) perdía las últimas en orden alfabético. Primero la página 1 para
+// conocer `total`, después el resto en paralelo.
+export async function fetchAllPages<T>(
+  fetchPage: (page: number, limit: number) => Promise<Page<T>>,
+): Promise<T[]> {
+  const first = await fetchPage(1, MAX_PAGE_SIZE);
+  const pageCount = Math.ceil(first.total / MAX_PAGE_SIZE);
+  if (pageCount <= 1) return first.data;
+  const rest = await Promise.all(
+    Array.from({ length: pageCount - 1 }, (_, i) => fetchPage(i + 2, MAX_PAGE_SIZE)),
+  );
+  return [first, ...rest].flatMap((page) => page.data);
+}
+
 export class ApiError extends Error {
   constructor(
     public readonly status: number,
