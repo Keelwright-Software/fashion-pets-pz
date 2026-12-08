@@ -1590,3 +1590,75 @@ button.data-row {
     grid-template-columns: 1fr;
   }
 }
+
+/* Agendar por mes (agendado semiautomático). */
+.month-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.month-nav-label {
+  min-width: 152px;
+  text-align: center;
+}
+.month-booking-row {
+  cursor: default;
+  align-items: flex-start;
+}
+.month-booking-entries {
+  flex-basis: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  align-items: flex-start;
+}
+.month-booking-entry {
+  width: 100%;
+  align-items: flex-end;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-raised);
+}
+.month-booking-entry.has-error {
+  box-shadow: inset 3px 0 0 var(--color-danger);
+}
+.month-booking-entry.has-warning {
+  box-shadow: inset 3px 0 0 var(--color-accent-dark);
+}
+.month-booking-entry .field {
+  margin-bottom: 0;
+}
+.month-booking-entry .btn-icon {
+  margin-bottom: var(--space-1);
+}
+.month-booking-msg {
+  flex-basis: 100%;
+  font-size: var(--text-small);
+}
+.month-booking-entry .error-msg.month-booking-msg {
+  display: block;
+  color: var(--color-danger);
+}
+.month-booking-entry .hint-warning.month-booking-msg {
+  color: var(--color-accent-text);
+}
+.month-booking-toggle {
+  margin-top: var(--space-4);
+}
+.month-booking-footer {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-top: var(--space-5);
+  padding: var(--space-3) 0;
+  background: var(--color-neutral-50);
+  border-top: 1px solid var(--color-border);
+}
+.month-booking-footer p {
+  margin: 0;
+  margin-right: auto;
+}
