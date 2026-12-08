@@ -88,17 +88,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           ))}
         </nav>
         <div className="sidebar-footer">
-          {user ? (
-            <div className="sidebar-user" title={user.email}>
-              <span className="user-avatar" aria-hidden="true">
-                {userInitial(user)}
-              </span>
-              <span className="nav-label sidebar-user-text">
-                <span className="sidebar-user-name">{user.name}</span>
-                <span className="sidebar-user-email">{user.email}</span>
-              </span>
-            </div>
-          ) : null}
           {item(CONFIG_LINK)}
           <button
             className="nav-link"
@@ -119,6 +108,17 @@ export function AppShell({ children }: { children: ReactNode }) {
             <NavIcon name={collapsed ? "expand" : "collapse"} />
             <span className="nav-label">{collapsed ? "Mostrar menú" : "Ocultar menú"}</span>
           </button>
+          {user ? (
+            <div className="sidebar-user" title={user.email}>
+              <span className="user-avatar" aria-hidden="true">
+                {userInitial(user)}
+              </span>
+              <span className="nav-label sidebar-user-text">
+                <span className="sidebar-user-name">{user.name}</span>
+                <span className="sidebar-user-email">{user.email}</span>
+              </span>
+            </div>
+          ) : null}
         </div>
       </aside>
       {navOpen ? <div className="sidebar-scrim" onClick={closeNav} aria-hidden="true" /> : null}
