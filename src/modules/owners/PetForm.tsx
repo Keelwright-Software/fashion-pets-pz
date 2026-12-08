@@ -186,10 +186,7 @@ export function PetForm({ pet = null, owner, existingPets, onSaved, onClose }: P
               <LocationPicker value={point} onChange={setPoint} error={errors.point?.message} />
             </div>
           ) : (
-            <p
-              className="text-small"
-              style={{ color: "var(--color-text-secondary)", marginBottom: "var(--space-4)" }}
-            >
+            <p className="text-small mb-4">
               Usa la ubicación del dueño: {ownerLocationLabel(owner)}
             </p>
           )}

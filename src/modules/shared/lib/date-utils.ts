@@ -64,7 +64,7 @@ export function formatDateLong(iso: string): string {
 
 export function formatDateShort(iso: string): string {
   const d = fromISODate(iso);
-  return `${d.getDate()} ${MONTH_NAMES[d.getMonth()].slice(0, 3)}.`;
+  return `${d.getDate()} ${MONTH_NAMES[d.getMonth()].slice(0, 3).toLowerCase()}`;
 }
 
 export function timeToMinutes(t: string): number {
