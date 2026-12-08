@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 
-import { usePetGroupsSection } from "./usePetGroupsSection";
+import { usePetGroupsView } from "./usePetGroupsView";
 import type { PetGroup } from "@/modules/shared/lib/pet-groups-api";
 
 const member = (petId: string, name: string) => ({
@@ -66,18 +66,15 @@ beforeEach(() => {
 });
 afterEach(() => cleanup());
 
-async function searchAndAdd(
-  result: { current: ReturnType<typeof usePetGroupsSection> },
-  q: string,
-) {
+async function searchAndAdd(result: { current: ReturnType<typeof usePetGroupsView> }, q: string) {
   act(() => result.current.setSearch(q));
   await waitFor(() => expect(result.current.results).toHaveLength(1), { timeout: 2000 });
   act(() => result.current.add(result.current.results[0]!));
 }
 
-describe("usePetGroupsSection", () => {
+describe("usePetGroupsView", () => {
   it("builds a pair from a name search and saves it in order", async () => {
-    const { result } = renderHook(() => usePetGroupsSection(), { wrapper });
+    const { result } = renderHook(() => usePetGroupsView(), { wrapper });
     await waitFor(() => expect(result.current.groups).toHaveLength(1));
 
     act(() => result.current.openNew());
@@ -93,7 +90,7 @@ describe("usePetGroupsSection", () => {
   });
 
   it("marks a pet that already goes with another group and does not add it", async () => {
-    const { result } = renderHook(() => usePetGroupsSection(), { wrapper });
+    const { result } = renderHook(() => usePetGroupsView(), { wrapper });
     await waitFor(() => expect(result.current.groups).toHaveLength(1));
 
     act(() => result.current.openNew());
@@ -105,7 +102,7 @@ describe("usePetGroupsSection", () => {
   });
 
   it("edits a group by replacing its members", async () => {
-    const { result } = renderHook(() => usePetGroupsSection(), { wrapper });
+    const { result } = renderHook(() => usePetGroupsView(), { wrapper });
     await waitFor(() => expect(result.current.groups).toHaveLength(1));
 
     act(() => result.current.openEdit(LUNA_MAX));
@@ -116,7 +113,7 @@ describe("usePetGroupsSection", () => {
   });
 
   it("removes a group after confirming", async () => {
-    const { result } = renderHook(() => usePetGroupsSection(), { wrapper });
+    const { result } = renderHook(() => usePetGroupsView(), { wrapper });
     await waitFor(() => expect(result.current.groups).toHaveLength(1));
     act(() => result.current.askRemove(LUNA_MAX));
     act(() => result.current.confirmRemove());
@@ -126,7 +123,7 @@ describe("usePetGroupsSection", () => {
 
   it("shows the API error when saving fails", async () => {
     create.mockRejectedValue(new Error("boom"));
-    const { result } = renderHook(() => usePetGroupsSection(), { wrapper });
+    const { result } = renderHook(() => usePetGroupsView(), { wrapper });
     act(() => result.current.openNew());
     await searchAndAdd(result, "cho");
     await searchAndAdd(result, "wic");

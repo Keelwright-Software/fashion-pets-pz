@@ -5,73 +5,76 @@ import { Modal, ModalHeader } from "@/modules/shared/components/Modal";
 import { PawPrintsSpinner } from "@/modules/shared/components/PawPrintsSpinner";
 import { joinNames, mixedFrequencyWarning } from "@/modules/shared/lib/pet-groups";
 
-import { MAX_GROUP_SIZE, usePetGroupsSection } from "./hooks/usePetGroupsSection";
+import { MAX_GROUP_SIZE, usePetGroupsView } from "./hooks/usePetGroupsView";
 
-// Mascotas que van juntas (p. ej. Choco y Wicca, de dueños distintos).
-// "Programar agenda" las pone el mismo día, una detrás de la otra, y al mover
-// o cancelar la cita de una la Agenda ofrece hacer lo mismo con la otra.
-export function PetGroupsSection() {
-  const s = usePetGroupsSection();
+// Pantalla "Parejas": mascotas que van juntas (p. ej. Choco y Wicca, de dueños
+// distintos). "Programar agenda" las pone el mismo día, una detrás de la otra,
+// y al mover o cancelar la cita de una la Agenda ofrece hacer lo mismo con la
+// otra. Antes era una sección de Configuración; el usuario la quiso aparte.
+export function PetGroupsView() {
+  const s = usePetGroupsView();
 
   return (
-    <div className="config-section card">
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <h2 className="text-h2">Mascotas que van juntas</h2>
-        <button className="btn btn-primary btn-sm" onClick={s.openNew}>
+    <section className="screen" data-screen="pet-groups">
+      <div className="screen-header">
+        <h1 className="text-h1">Mascotas que van juntas</h1>
+        <button className="btn btn-primary" onClick={s.openNew}>
           + Agregar pareja o grupo
         </button>
       </div>
-      <span className="text-small">
-        Mascotas que siempre vienen el mismo día, aunque sean de dueños distintos. La agenda
-        automática las pone el mismo día y en horarios seguidos, en el orden indicado.
-      </span>
-      <div className="blackout-list">
-        {s.loading ? (
-          <span className="text-small">Cargando…</span>
-        ) : s.loadError ? (
-          <span className="text-small">
-            No se pudieron cargar los grupos.{" "}
-            <button className="btn btn-text btn-sm" onClick={s.reload}>
-              Reintentar
-            </button>
-          </span>
-        ) : s.groups.length === 0 ? (
-          <span className="text-small">Todavía no hay mascotas que vayan juntas.</span>
-        ) : (
-          s.groups.map((g) => {
-            const warning =
-              g.members.length < 2
-                ? "Quedó una sola mascota en el grupo: la agenda la programa sola."
-                : mixedFrequencyWarning(g);
-            return (
-              <div className="blackout-item" key={g.id}>
-                <span>
-                  <strong>{joinNames(g.members.map((m) => m.name))}</strong>
-                  <br />
-                  <span className="text-small">
-                    {g.members.map((m) => `${m.name}: ${m.ownerName}`).join(" · ")}
+      <div className="config-section card">
+        <span className="text-small">
+          Mascotas que siempre vienen el mismo día, aunque sean de dueños distintos. La agenda
+          automática las pone el mismo día y en horarios seguidos, en el orden indicado.
+        </span>
+        <div className="blackout-list">
+          {s.loading ? (
+            <span className="text-small">Cargando…</span>
+          ) : s.loadError ? (
+            <span className="text-small">
+              No se pudieron cargar los grupos.{" "}
+              <button className="btn btn-text btn-sm" onClick={s.reload}>
+                Reintentar
+              </button>
+            </span>
+          ) : s.groups.length === 0 ? (
+            <span className="text-small">Todavía no hay mascotas que vayan juntas.</span>
+          ) : (
+            s.groups.map((g) => {
+              const warning =
+                g.members.length < 2
+                  ? "Quedó una sola mascota en el grupo: la agenda la programa sola."
+                  : mixedFrequencyWarning(g);
+              return (
+                <div className="blackout-item" key={g.id}>
+                  <span>
+                    <strong>{joinNames(g.members.map((m) => m.name))}</strong>
+                    <br />
+                    <span className="text-small">
+                      {g.members.map((m) => `${m.name}: ${m.ownerName}`).join(" · ")}
+                    </span>
+                    {warning ? (
+                      <>
+                        <br />
+                        <span className="text-small" style={{ color: "var(--color-accent-text)" }}>
+                          {warning}
+                        </span>
+                      </>
+                    ) : null}
                   </span>
-                  {warning ? (
-                    <>
-                      <br />
-                      <span className="text-small" style={{ color: "var(--color-accent-text)" }}>
-                        {warning}
-                      </span>
-                    </>
-                  ) : null}
-                </span>
-                <span>
-                  <button className="btn btn-text btn-sm" onClick={() => s.openEdit(g)}>
-                    Editar
-                  </button>
-                  <button className="btn btn-text btn-sm" onClick={() => s.askRemove(g)}>
-                    Quitar
-                  </button>
-                </span>
-              </div>
-            );
-          })
-        )}
+                  <span>
+                    <button className="btn btn-text btn-sm" onClick={() => s.openEdit(g)}>
+                      Editar
+                    </button>
+                    <button className="btn btn-text btn-sm" onClick={() => s.askRemove(g)}>
+                      Quitar
+                    </button>
+                  </span>
+                </div>
+              );
+            })
+          )}
+        </div>
       </div>
 
       {s.editing ? (
@@ -207,6 +210,6 @@ export function PetGroupsSection() {
       {s.error ? (
         <ErrorModal title="No se pudo guardar" message={s.error} onClose={s.clearError} />
       ) : null}
-    </div>
+    </section>
   );
 }

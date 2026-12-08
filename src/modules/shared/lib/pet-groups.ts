@@ -1,5 +1,5 @@
 // Mascotas que van juntas (p. ej. Choco y Wicca, de dueños distintos):
-// reglas puras que comparten Configuración y la Agenda.
+// reglas puras que comparten la pantalla Parejas y la Agenda.
 
 import { minutesToTime, timeToMinutes } from "./date-utils";
 import { frequencyLabel, isGroomingUnit } from "./grooming-frequency";
