@@ -9,7 +9,13 @@ import { PawPrintsSpinner } from "@/modules/shared/components/PawPrintsSpinner";
 import { VacatedSlotHost } from "@/modules/shared/components/SlotRecommendationModal";
 
 import { NavIcon } from "./NavIcon";
-import { CONFIG_LINK, NAV_GROUPS, useAppShell, type NavLink } from "./hooks/useAppShell";
+import {
+  CONFIG_LINK,
+  NAV_GROUPS,
+  useAppShell,
+  userInitial,
+  type NavLink,
+} from "./hooks/useAppShell";
 
 // Menú lateral fijo en escritorio, que se puede ocultar hasta dejar solo la
 // columna de íconos; en pantallas chicas es un panel que se abre desde la
@@ -18,6 +24,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const {
     navOpen,
     collapsed,
+    user,
     checkingSession,
     loggingOut,
     isActive,
@@ -81,6 +88,17 @@ export function AppShell({ children }: { children: ReactNode }) {
           ))}
         </nav>
         <div className="sidebar-footer">
+          {user ? (
+            <div className="sidebar-user" title={user.email}>
+              <span className="user-avatar" aria-hidden="true">
+                {userInitial(user)}
+              </span>
+              <span className="nav-label sidebar-user-text">
+                <span className="sidebar-user-name">{user.name}</span>
+                <span className="sidebar-user-email">{user.email}</span>
+              </span>
+            </div>
+          ) : null}
           {item(CONFIG_LINK)}
           <button
             className="nav-link"

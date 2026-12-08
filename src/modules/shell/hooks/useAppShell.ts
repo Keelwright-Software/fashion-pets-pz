@@ -46,6 +46,26 @@ function readCollapsed() {
   }
 }
 
+export interface ShellUser {
+  name: string;
+  email: string;
+}
+
+// Quién está usando la app. Supabase solo garantiza el correo; si la cuenta
+// tiene un nombre cargado en sus metadatos se usa ese, si no, lo que va antes
+// de la arroba.
+function toShellUser(user: { email?: string; user_metadata?: Record<string, unknown> }): ShellUser {
+  const meta = user.user_metadata ?? {};
+  const raw = meta.full_name ?? meta.name;
+  const email = user.email ?? "";
+  const name = typeof raw === "string" && raw.trim() ? raw.trim() : email.split("@")[0];
+  return { name, email };
+}
+
+export function userInitial(user: ShellUser) {
+  return user.name.charAt(0).toUpperCase() || "?";
+}
+
 export function useAppShell() {
   const pathname = usePathname();
   const router = useRouter();
@@ -53,6 +73,7 @@ export function useAppShell() {
   const [collapsed, setCollapsed] = useState(readCollapsed);
   const [checkingSession, setCheckingSession] = useState(true);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [user, setUser] = useState<ShellUser | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -63,6 +84,7 @@ export function useAppShell() {
         router.replace("/login");
         return;
       }
+      setUser(toShellUser(session.user));
       setCheckingSession(false);
     });
 
@@ -114,6 +136,7 @@ export function useAppShell() {
   return {
     navOpen,
     collapsed,
+    user,
     checkingSession,
     loggingOut,
     isActive,

@@ -2,7 +2,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { usePathname, useRouter } from "next/navigation";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { COLLAPSED_KEY, useAppShell } from "./useAppShell";
+import { COLLAPSED_KEY, useAppShell, userInitial } from "./useAppShell";
 
 vi.mock("next/navigation", () => ({
   usePathname: vi.fn(),
@@ -24,7 +24,9 @@ beforeEach(() => {
   replace.mockClear();
   signOut.mockClear();
   signOut.mockResolvedValue(undefined);
-  getSession.mockResolvedValue({ data: { session: { access_token: "token" } } });
+  getSession.mockResolvedValue({
+    data: { session: { access_token: "token", user: { email: "ana@fashionpets.cr" } } },
+  });
   vi.mocked(useRouter).mockReturnValue({
     push,
     replace,
@@ -95,6 +97,31 @@ describe("useAppShell", () => {
     expect(second.result.current.collapsed).toBe(true);
     act(() => second.result.current.toggleCollapsed());
     expect(window.localStorage.getItem(COLLAPSED_KEY)).toBe("0");
+  });
+
+  it("names the signed-in user by the part of the email before the @ when there is no name", async () => {
+    vi.mocked(usePathname).mockReturnValue("/agenda");
+    const { result } = renderHook(() => useAppShell());
+    await waitFor(() => expect(result.current.checkingSession).toBe(false));
+
+    expect(result.current.user).toEqual({ name: "ana", email: "ana@fashionpets.cr" });
+    expect(userInitial(result.current.user!)).toBe("A");
+  });
+
+  it("prefers the name from the account metadata", async () => {
+    getSession.mockResolvedValue({
+      data: {
+        session: {
+          user: { email: "ana@fashionpets.cr", user_metadata: { full_name: " Laura Soto " } },
+        },
+      },
+    });
+    vi.mocked(usePathname).mockReturnValue("/agenda");
+    const { result } = renderHook(() => useAppShell());
+    await waitFor(() => expect(result.current.checkingSession).toBe(false));
+
+    expect(result.current.user).toEqual({ name: "Laura Soto", email: "ana@fashionpets.cr" });
+    expect(userInitial(result.current.user!)).toBe("L");
   });
 
   it("signs out of Supabase and navigates to /login on logout", async () => {
