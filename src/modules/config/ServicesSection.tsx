@@ -12,7 +12,6 @@ function durationsLabel(s: Service): string {
 }
 
 export function capacityLabel(s: Pick<Service, "maxPetsPerDay">): string {
-  if (s.maxPetsPerDay == null) return "Mascotas por día: sin definir";
   return `Hasta ${s.maxPetsPerDay} ${s.maxPetsPerDay === 1 ? "mascota" : "mascotas"} por día`;
 }
 

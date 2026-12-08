@@ -25,8 +25,7 @@ function toFormValues(s: Service): ServiceFormValues {
     durationSmallMinutes: String(s.durationSmallMinutes),
     durationMediumMinutes: String(s.durationMediumMinutes),
     durationExtraLargeMinutes: String(s.durationExtraLargeMinutes),
-    // Un servicio de antes del cupo por servicio llega sin valor: el form lo pide.
-    maxPetsPerDay: s.maxPetsPerDay == null ? "" : String(s.maxPetsPerDay),
+    maxPetsPerDay: String(s.maxPetsPerDay),
   };
 }
 

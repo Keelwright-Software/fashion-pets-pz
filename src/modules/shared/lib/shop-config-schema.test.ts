@@ -2,14 +2,18 @@ import { describe, expect, it } from "vitest";
 
 import { blackoutFormSchema, capacityFormSchema, hoursFormSchema } from "./shop-config-schema";
 
-function capacityError(maxPetsPerDay: string) {
-  const result = capacityFormSchema.safeParse({ maxPetsPerDay, maxFullGroomPerDay: "1" });
+function capacityError(maxFullGroomPerDay: string) {
+  const result = capacityFormSchema.safeParse({ maxFullGroomPerDay });
   return result.success ? null : result.error.issues[0].message;
 }
 
 describe("capacityFormSchema (HU-4.2 @validation)", () => {
   it("accepts a positive whole number", () => {
     expect(capacityError("10")).toBeNull();
+  });
+
+  it("no longer has a general cap (the day's total is the sum of the service caps)", () => {
+    expect(Object.keys(capacityFormSchema.shape)).toEqual(["maxFullGroomPerDay"]);
   });
 
   it.each([

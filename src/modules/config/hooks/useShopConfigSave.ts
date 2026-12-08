@@ -75,7 +75,7 @@ export function useShopConfigSave(kind: ImpactKind, onCancel?: () => void) {
         await scan.mutateAsync({
           openTime: input.openTime,
           closeTime: input.closeTime,
-          maxPetsPerDay: input.maxPetsPerDay,
+          maxFullGroomPerDay: input.maxFullGroomPerDay,
           openWeekdays: input.openWeekdays,
         }),
       );

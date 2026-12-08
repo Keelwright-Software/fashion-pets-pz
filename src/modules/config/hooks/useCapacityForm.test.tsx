@@ -21,8 +21,7 @@ vi.mock("@/modules/shared/lib/supabase-client", () => ({
 }));
 
 const CONFIG: ShopConfig = {
-  maxPetsPerDay: 6,
-  maxFullGroomPerDay: 4,
+  maxFullGroomPerDay: 6,
   openWeekdays: ["monday"],
   openTime: "09:00",
   closeTime: "18:00",
@@ -33,7 +32,6 @@ function CapacityForm({ config = CONFIG }: { config?: ShopConfig }) {
   const { register, errors, handleSubmit, save } = useCapacityForm(config);
   return (
     <form onSubmit={handleSubmit}>
-      <input aria-label="max" {...register("maxPetsPerDay")} />
       <input aria-label="groom" {...register("maxFullGroomPerDay")} />
       <span>{errors.maxFullGroomPerDay?.message}</span>
       <button type="submit">Guardar</button>
@@ -60,7 +58,7 @@ function renderForm(config?: ShopConfig) {
       <CapacityForm config={config} />
     </QueryClientProvider>,
   );
-  return screen.getByLabelText("max") as HTMLInputElement;
+  return screen.getByLabelText("groom") as HTMLInputElement;
 }
 
 afterEach(cleanup);
@@ -96,7 +94,7 @@ describe("useCapacityForm (HU-4.2)", () => {
     await waitFor(() => expect(input.value).toBe("6"));
   });
 
-  it("saves the general and the full-groom caps together", async () => {
+  it("saves only the full-groom cap (there's no general cap anymore)", async () => {
     impact.mockResolvedValue({ outOfHours: [], overCapacityDays: [] });
     update.mockResolvedValue({ ...CONFIG, maxFullGroomPerDay: 3 });
     renderForm();
@@ -104,12 +102,13 @@ describe("useCapacityForm (HU-4.2)", () => {
     fireEvent.change(screen.getByLabelText("groom"), { target: { value: "3" } });
     fireEvent.click(screen.getByText("Guardar"));
     await waitFor(() => expect(update).toHaveBeenCalled());
-    expect(update.mock.calls[0]?.[0]).toEqual({ maxPetsPerDay: 6, maxFullGroomPerDay: 3 });
+    expect(update.mock.calls[0]?.[0]).toEqual({ maxFullGroomPerDay: 3 });
+    expect(impact.mock.calls[0]?.[0]).toMatchObject({ maxFullGroomPerDay: 3 });
   });
 
-  it("asks for the full-groom cap while it's still undefined", async () => {
-    renderForm({ ...CONFIG, maxFullGroomPerDay: null });
-    expect((screen.getByLabelText("groom") as HTMLInputElement).value).toBe("");
+  it("asks for the full-groom cap when it's cleared", async () => {
+    const input = renderForm();
+    fireEvent.change(input, { target: { value: "" } });
 
     fireEvent.click(screen.getByText("Guardar"));
     expect(await screen.findByText("Ingresá cuántos grooming completos por día.")).toBeTruthy();

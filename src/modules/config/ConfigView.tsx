@@ -5,6 +5,8 @@ import { useQuery } from "@tanstack/react-query";
 import { PawPrintsSpinner } from "@/modules/shared/components/PawPrintsSpinner";
 import { WalkingDogLoader } from "@/modules/shared/components/WalkingDogLoader";
 import { WarningIcon } from "@/modules/shared/components/WarningIcon";
+import { useServices } from "@/modules/shared/hooks/useServices";
+import { dailyCapacity } from "@/modules/shared/lib/capacity";
 import { DAY_LABEL, DAY_OPTIONS } from "@/modules/shared/lib/labels";
 import { shopConfigApi } from "@/modules/shared/lib/shop-config-api";
 import type { ShopConfig } from "@/modules/shared/types";
@@ -70,20 +72,33 @@ function SaveButton({ busy, saved }: { busy: boolean; saved: boolean }) {
 
 function CapacitySection({ config }: { config: ShopConfig }) {
   const { register, errors, handleSubmit, save } = useCapacityForm(config);
+  const { activeServices, loading: servicesLoading, error: servicesError } = useServices();
+  const total = dailyCapacity(config, activeServices);
 
   return (
     <div className="config-section card">
       <h2 className="text-h2">Capacidad</h2>
       <span className="text-small">
-        Máximo de mascotas por día (todas las citas cuentan). Cada servicio del catálogo tiene
-        además su propio máximo, en Servicios.
+        Cada servicio tiene su propio máximo de mascotas por día. El total que se recibe en un día
+        es la suma: Grooming completo (acá) más cada servicio activo (en Servicios).
       </span>
+      <p aria-live="polite">
+        {servicesLoading ? (
+          "Calculando el total por día…"
+        ) : servicesError ? (
+          "No se pudo calcular el total por día (no cargaron los servicios)."
+        ) : (
+          <>
+            Total por día: <strong>{total}</strong> {total === 1 ? "mascota" : "mascotas"}
+            <span className="text-small">
+              {" "}
+              (Grooming completo {config.maxFullGroomPerDay}
+              {activeServices.map((s) => ` + ${s.name} ${s.maxPetsPerDay}`).join("")})
+            </span>
+          </>
+        )}
+      </p>
       <form className="field-row" onSubmit={handleSubmit} noValidate>
-        <div className={`field ${errors.maxPetsPerDay ? "has-error" : ""}`}>
-          <label htmlFor="cf-max">Máximo de mascotas por día</label>
-          <input id="cf-max" inputMode="numeric" {...register("maxPetsPerDay")} />
-          <span className="error-msg">{errors.maxPetsPerDay?.message}</span>
-        </div>
         <div className={`field ${errors.maxFullGroomPerDay ? "has-error" : ""}`}>
           <label htmlFor="cf-max-groom">Grooming completo por día</label>
           <input id="cf-max-groom" inputMode="numeric" {...register("maxFullGroomPerDay")} />

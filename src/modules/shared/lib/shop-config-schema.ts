@@ -14,16 +14,9 @@ function positiveIntegerIssue(value: string): string | null {
   return null;
 }
 
+// No hay un cupo general: la capacidad del día es la suma de este y los cupos
+// de los servicios del catálogo (que se editan en Servicios).
 export const capacityFormSchema = z.object({
-  maxPetsPerDay: z
-    .string()
-    .trim()
-    .superRefine((value, ctx) => {
-      const issue =
-        value === "" ? "Ingresá el máximo de mascotas por día." : positiveIntegerIssue(value);
-      if (issue) ctx.addIssue({ code: "custom", message: issue });
-    }),
-  // Cupo propio de Grooming completo (los servicios del catálogo tienen el suyo).
   maxFullGroomPerDay: z
     .string()
     .trim()

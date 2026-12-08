@@ -99,19 +99,6 @@ describe("useServicesSection (Épica 8)", () => {
     expect(create).not.toHaveBeenCalled();
   });
 
-  it("asks for the daily cap when editing a service created before it existed", async () => {
-    const { result } = renderHook(() => useServicesSection(), { wrapper });
-    await waitFor(() => expect(result.current.services).toHaveLength(1));
-
-    act(() => result.current.openEdit({ ...BATH, maxPetsPerDay: null }));
-    await act(async () => {
-      await result.current.handleSubmit(submitEvent());
-    });
-
-    expect(result.current.errors.maxPetsPerDay?.message).toBe("Ingresá cuántas mascotas por día.");
-    expect(update).not.toHaveBeenCalled();
-  });
-
   it("deactivates instead of deleting", async () => {
     const { result } = renderHook(() => useServicesSection(), { wrapper });
     await waitFor(() => expect(result.current.services).toHaveLength(1));

@@ -36,13 +36,13 @@ export function ShopConfigSaveModals({ save }: { save: ShopConfigSave }) {
           <>
             <p className="modal-body-text">
               {overCapacityDays.length === 1
-                ? "Este día quedaría por encima de la nueva capacidad:"
-                : `Estos ${overCapacityDays.length} días quedarían por encima de la nueva capacidad:`}
+                ? "Este día tiene más grooming completos que el nuevo cupo:"
+                : `Estos ${overCapacityDays.length} días tienen más grooming completos que el nuevo cupo:`}
             </p>
             <ul className="modal-body-text">
               {overCapacityDays.map((d) => (
                 <li key={d.date}>
-                  {formatDateLong(d.date)} — {d.count} citas
+                  {formatDateLong(d.date)} — {d.count} de grooming completo
                 </li>
               ))}
             </ul>
