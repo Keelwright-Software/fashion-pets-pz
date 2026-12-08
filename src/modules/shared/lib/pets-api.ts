@@ -20,6 +20,7 @@ interface PetRecord {
   locationLat: string | number | null;
   locationLng: string | number | null;
   avgServiceDurationMinutes: number | null;
+  ownerName?: string | null;
   lastAppointmentDate?: string | null;
   appointmentCount?: number;
   upcomingAppointmentCount?: number;
@@ -42,6 +43,7 @@ function toPet(record: PetRecord): Pet {
     lat: record.locationLat != null ? Number(record.locationLat) : null,
     lng: record.locationLng != null ? Number(record.locationLng) : null,
     avgServiceDuration: record.avgServiceDurationMinutes,
+    ownerName: record.ownerName,
     lastAppointmentDate: record.lastAppointmentDate,
     appointmentCount: record.appointmentCount,
     upcomingAppointmentCount: record.upcomingAppointmentCount,
