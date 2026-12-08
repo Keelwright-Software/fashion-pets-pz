@@ -61,7 +61,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <span className="brand-mark">
             <PawMark size={20} />
           </span>
-          Agenda
+          Fashion Pets PZ
         </span>
       </header>
 
@@ -70,7 +70,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <span className="brand-mark">
             <PawMark size={20} />
           </span>
-          <span className="nav-label">Agenda</span>
+          <span className="nav-label">Fashion Pets PZ</span>
         </div>
         <nav className="sidebar-nav" aria-label="Principal">
           {NAV_GROUPS.map((group) => (
