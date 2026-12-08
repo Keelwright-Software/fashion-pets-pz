@@ -5,9 +5,10 @@ import { useQuery } from "@tanstack/react-query";
 import { PawPrintsSpinner } from "@/modules/shared/components/PawPrintsSpinner";
 import { WalkingDogLoader } from "@/modules/shared/components/WalkingDogLoader";
 import { WarningIcon } from "@/modules/shared/components/WarningIcon";
+import { useServices } from "@/modules/shared/hooks/useServices";
 import { DAY_LABEL, DAY_OPTIONS } from "@/modules/shared/lib/labels";
 import { shopConfigApi } from "@/modules/shared/lib/shop-config-api";
-import type { ShopConfig } from "@/modules/shared/types";
+import type { Service, ShopConfig } from "@/modules/shared/types";
 
 import { BlackoutsSection } from "./BlackoutsSection";
 import { useCapacityForm } from "./hooks/useCapacityForm";
@@ -69,30 +70,57 @@ function SaveButton({ busy, saved }: { busy: boolean; saved: boolean }) {
 }
 
 function CapacitySection({ config }: { config: ShopConfig }) {
-  const { register, errors, handleSubmit, save } = useCapacityForm(config);
+  const { activeServices, loading, error, reload } = useServices();
 
   return (
     <div className="config-section card">
       <h2 className="text-h2">Capacidad</h2>
       <span className="text-small">
-        Máximo de mascotas por día (todas las citas cuentan). Cada servicio del catálogo tiene
-        además su propio máximo, en Servicios.
+        Cuántas mascotas por día recibe cada servicio. El total del día es la suma.
       </span>
-      <form className="field-row" onSubmit={handleSubmit} noValidate>
-        <div className={`field ${errors.maxPetsPerDay ? "has-error" : ""}`}>
-          <label htmlFor="cf-max">Máximo de mascotas por día</label>
-          <input id="cf-max" inputMode="numeric" {...register("maxPetsPerDay")} />
-          <span className="error-msg">{errors.maxPetsPerDay?.message}</span>
-        </div>
+      {loading ? (
+        <span className="text-small">Cargando…</span>
+      ) : error ? (
+        <span className="text-small">
+          No se pudieron cargar los servicios.{" "}
+          <button className="btn btn-text btn-sm" onClick={reload}>
+            Reintentar
+          </button>
+        </span>
+      ) : (
+        <CapacityForm config={config} services={activeServices} />
+      )}
+    </div>
+  );
+}
+
+function CapacityForm({ config, services }: { config: ShopConfig; services: Service[] }) {
+  const { register, errors, handleSubmit, save, total } = useCapacityForm(config, services);
+
+  return (
+    <form onSubmit={handleSubmit} noValidate>
+      <div className="field-row">
         <div className={`field ${errors.maxFullGroomPerDay ? "has-error" : ""}`}>
-          <label htmlFor="cf-max-groom">Grooming completo por día</label>
-          <input id="cf-max-groom" inputMode="numeric" {...register("maxFullGroomPerDay")} />
+          <label htmlFor="cap-full-groom">Grooming completo</label>
+          <input id="cap-full-groom" inputMode="numeric" {...register("maxFullGroomPerDay")} />
           <span className="error-msg">{errors.maxFullGroomPerDay?.message}</span>
         </div>
+        {services.map((s) => (
+          <div className={`field ${errors.services?.[s.id] ? "has-error" : ""}`} key={s.id}>
+            <label htmlFor={`cap-${s.id}`}>{s.name}</label>
+            <input id={`cap-${s.id}`} inputMode="numeric" {...register(`services.${s.id}`)} />
+            <span className="error-msg">{errors.services?.[s.id]?.message}</span>
+          </div>
+        ))}
+      </div>
+      <div className="field-row" style={{ alignItems: "center" }}>
+        <p aria-live="polite">
+          Total por día: <strong>{total}</strong> {total === 1 ? "mascota" : "mascotas"}
+        </p>
         <SaveButton busy={save.busy} saved={save.saved} />
-      </form>
+      </div>
       <ShopConfigSaveModals save={save} />
-    </div>
+    </form>
   );
 }
 

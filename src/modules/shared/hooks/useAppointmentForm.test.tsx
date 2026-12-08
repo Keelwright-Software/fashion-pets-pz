@@ -49,7 +49,7 @@ vi.mock("../lib/shop-config-api", () => ({
   shopConfigApi: {
     get: () =>
       Promise.resolve({
-        maxPetsPerDay: 8,
+        maxFullGroomPerDay: 8,
         openTime: "08:00",
         closeTime: "18:00",
         openWeekdays: ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday"],

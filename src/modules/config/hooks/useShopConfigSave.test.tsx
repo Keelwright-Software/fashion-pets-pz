@@ -57,21 +57,19 @@ describe("useShopConfigSave", () => {
       wrapper: createWrapper(),
     });
 
-    await act(() => result.current.submit({ maxPetsPerDay: 10 }));
+    await act(() => result.current.submit({ maxFullGroomPerDay: 10 }));
 
-    await waitFor(() =>
-      expect(update).toHaveBeenCalledWith({ maxPetsPerDay: 10 }, expect.anything()),
-    );
+    await waitFor(() => expect(update).toHaveBeenCalledWith({ maxFullGroomPerDay: 10 }));
     await waitFor(() => expect(result.current.saved).toBe(true));
   });
 
-  it("warns (without saving) when lowering capacity below a day's bookings, and saves only on confirm", async () => {
+  it("warns (without saving) when lowering the full-groom cap below a day's bookings, and saves only on confirm", async () => {
     impact.mockResolvedValue({ outOfHours: [], overCapacityDays: [BUSY_DAY] });
     const { result } = renderHook(() => useShopConfigSave("capacity"), {
       wrapper: createWrapper(),
     });
 
-    await act(() => result.current.submit({ maxPetsPerDay: 7 }));
+    await act(() => result.current.submit({ maxFullGroomPerDay: 7 }));
 
     expect(result.current.pending?.impact.overCapacityDays).toEqual([BUSY_DAY]);
     expect(update).not.toHaveBeenCalled();
@@ -86,7 +84,7 @@ describe("useShopConfigSave", () => {
       wrapper: createWrapper(),
     });
 
-    await act(() => result.current.submit({ maxPetsPerDay: 10 }));
+    await act(() => result.current.submit({ maxFullGroomPerDay: 10 }));
 
     expect(result.current.pending).toBeNull();
     await waitFor(() => expect(update).toHaveBeenCalledTimes(1));
@@ -126,7 +124,7 @@ describe("useShopConfigSave", () => {
       wrapper: createWrapper(),
     });
 
-    await act(() => result.current.submit({ maxPetsPerDay: 10 }));
+    await act(() => result.current.submit({ maxFullGroomPerDay: 10 }));
 
     await waitFor(() => expect(result.current.error).not.toBeNull());
     expect(result.current.saved).toBe(false);

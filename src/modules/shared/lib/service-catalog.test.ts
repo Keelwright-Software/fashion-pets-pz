@@ -46,10 +46,9 @@ describe("serviceFormSchema", () => {
     durationSmallMinutes: "30",
     durationMediumMinutes: "45",
     durationExtraLargeMinutes: "60",
-    maxPetsPerDay: "4",
   };
 
-  it("accepts a name, three whole durations and a daily cap", () => {
+  it("accepts a name and three whole durations (the daily cap lives in Capacidad)", () => {
     expect(serviceFormSchema.safeParse(valid).success).toBe(true);
   });
 
@@ -58,9 +57,6 @@ describe("serviceFormSchema", () => {
     [{ durationSmallMinutes: "0" }, "Debe ser un número entero mayor a 0."],
     [{ durationMediumMinutes: "12.5" }, "Debe ser un número entero mayor a 0."],
     [{ durationExtraLargeMinutes: "" }, "Ingresá los minutos."],
-    [{ maxPetsPerDay: "" }, "Ingresá cuántas mascotas por día."],
-    [{ maxPetsPerDay: "0" }, "Debe ser un número entero mayor a 0."],
-    [{ maxPetsPerDay: "501" }, "Máximo 500 mascotas por día."],
   ])("rejects %j", (patch, message) => {
     const result = serviceFormSchema.safeParse({ ...valid, ...patch });
     expect(result.success).toBe(false);
