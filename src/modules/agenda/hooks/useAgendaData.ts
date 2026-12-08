@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { toISODate } from "@/modules/shared/lib/date-utils";
 import { appointmentsApi } from "@/modules/shared/lib/appointments-api";
+import { fetchAllPages } from "@/modules/shared/lib/api-client";
 import { petsApi } from "@/modules/shared/lib/pets-api";
 import { shopConfigApi } from "@/modules/shared/lib/shop-config-api";
 import { blackoutPeriodsApi } from "@/modules/shared/lib/blackout-periods-api";
@@ -53,13 +54,11 @@ export function useAgendaData(
     queryFn: () => appointmentsApi.listByRange(from, to),
   });
   const petsQuery = useQuery({
-    // 100 es el máximo que acepta PaginationQueryDto (@Max(100) en el
-    // backend) — no es ajustable por acá. Sirve para el volumen actual de
-    // una sola peluquería; si en algún momento supera las 100 mascotas,
-    // este mapeo petId->nombre necesita un endpoint sin paginar o resolver
-    // por id bajo demanda en vez de traer todo de una.
-    queryKey: ["pets", { limit: 100 }],
-    queryFn: () => petsApi.list({ limit: 100 }),
+    // Todas las páginas (el API corta cada una en 100): con una sola, las
+    // citas de mascotas más allá de la 100 quedaban sin nombre en la Agenda.
+    // Misma query que usePetOptions, así que se comparte en caché.
+    queryKey: ["pets", "all"],
+    queryFn: () => fetchAllPages((page, limit) => petsApi.list({ page, limit })),
   });
   const shopConfigQuery = useQuery({ queryKey: ["shop-config"], queryFn: shopConfigApi.get });
   const blackoutQuery = useQuery({
@@ -75,7 +74,7 @@ export function useAgendaData(
   });
 
   const petsById = useMemo(
-    () => new Map<string, Pet>((petsQuery.data?.data ?? []).map((p) => [p.id, p])),
+    () => new Map<string, Pet>((petsQuery.data ?? []).map((p) => [p.id, p])),
     [petsQuery.data],
   );
 
