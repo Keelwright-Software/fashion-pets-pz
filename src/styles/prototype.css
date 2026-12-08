@@ -64,6 +64,10 @@
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-fast: 150ms;
   --dur-menu: 200ms;
+  /* Para lo que recorre distancia en pantalla (el ancho del menú): arranca y
+     frena suave, en vez de saltar en el primer cuadro como --ease. */
+  --ease-move: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-move: 280ms;
 
   --focus-ring: 0 0 0 3px rgba(217, 113, 60, 0.3);
 }
@@ -322,31 +326,42 @@ input[type="radio"] {
   display: none;
 }
 
-/* Menú oculto (solo escritorio): queda la columna de íconos de 64. Los
-   textos salen de la vista pero siguen siendo el nombre accesible. */
+/* Menú oculto (solo escritorio): se angosta a una columna de íconos de 64.
+   Los íconos no se mueven: el padding queda igual y la columna recorta los
+   textos, que se funden. Siguen en el DOM como nombre accesible. */
 @media (min-width: 901px) {
+  .app-shell {
+    transition: grid-template-columns var(--dur-move) var(--ease-move);
+  }
+  .sidebar {
+    transition: padding var(--dur-move) var(--ease-move);
+  }
   .app-shell.is-collapsed {
     grid-template-columns: 64px minmax(0, 1fr);
   }
-  .is-collapsed .sidebar {
-    padding-inline: var(--space-3);
+  .sidebar {
+    overflow-x: hidden;
   }
-  .is-collapsed .sidebar-brand {
-    justify-content: center;
-    padding: 0;
+  .sidebar .nav-link,
+  .sidebar-brand,
+  .sidebar-label {
+    white-space: nowrap;
   }
-  .is-collapsed .nav-link {
-    justify-content: center;
-    padding: 0;
+  /* Al abrir, los textos aparecen cuando ya hay lugar; al cerrar, se van
+     primero, antes de que la columna los recorte. */
+  .nav-label,
+  .sidebar-label {
+    transition: opacity var(--dur-menu) var(--ease) 100ms;
   }
   .is-collapsed .nav-label,
   .is-collapsed .sidebar-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+    opacity: 0;
+    transition-duration: var(--dur-fast);
+    transition-delay: 0ms;
+  }
+  /* 11 en vez de 12: centra el ícono de 18 en la columna de 64. */
+  .is-collapsed .sidebar {
+    padding-inline: 11px;
   }
 }
 
