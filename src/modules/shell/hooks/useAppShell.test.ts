@@ -83,7 +83,17 @@ describe("useAppShell", () => {
   });
 
   it("collapses the desktop sidebar and remembers it across visits", async () => {
-    window.localStorage.removeItem(COLLAPSED_KEY);
+    // Algunas versiones de Node tapan el localStorage de jsdom con uno vacío:
+    // el test trae el suyo, en memoria.
+    const store = new Map<string, string>();
+    Object.defineProperty(window, "localStorage", {
+      configurable: true,
+      value: {
+        getItem: (k: string) => store.get(k) ?? null,
+        setItem: (k: string, v: string) => store.set(k, v),
+        removeItem: (k: string) => store.delete(k),
+      },
+    });
     vi.mocked(usePathname).mockReturnValue("/agenda");
     const first = renderHook(() => useAppShell());
     await waitFor(() => expect(first.result.current.checkingSession).toBe(false));
