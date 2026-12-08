@@ -8,6 +8,7 @@ import { supabase } from "@/modules/shared/lib/supabase-client";
 export const NAV_LINKS = [
   { href: "/agenda", label: "Agenda" },
   { href: "/owners", label: "Dueños" },
+  { href: "/pet-groups", label: "Parejas" },
   { href: "/waiting-list", label: "Lista de espera" },
   { href: "/pickups", label: "Pickups" },
   { href: "/config", label: "Configuración" },

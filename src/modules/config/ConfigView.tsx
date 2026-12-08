@@ -12,7 +12,6 @@ import type { ShopConfig } from "@/modules/shared/types";
 import { BlackoutsSection } from "./BlackoutsSection";
 import { useCapacityForm } from "./hooks/useCapacityForm";
 import { useHoursForm } from "./hooks/useHoursForm";
-import { PetGroupsSection } from "./PetGroupsSection";
 import { ServicesSection } from "./ServicesSection";
 import { ShopConfigSaveModals } from "./ShopConfigSaveModals";
 
@@ -49,7 +48,6 @@ export function ConfigView() {
       )}
 
       <ServicesSection />
-      <PetGroupsSection />
       <BlackoutsSection />
     </section>
   );
