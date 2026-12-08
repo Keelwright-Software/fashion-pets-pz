@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { blackoutFormSchema, capacityFormSchema, hoursFormSchema } from "./shop-config-schema";
 
 function capacityError(maxPetsPerDay: string) {
-  const result = capacityFormSchema.safeParse({ maxPetsPerDay });
+  const result = capacityFormSchema.safeParse({ maxPetsPerDay, maxFullGroomPerDay: "1" });
   return result.success ? null : result.error.issues[0].message;
 }
 

@@ -11,6 +11,7 @@ import { closedDayMessage, DEFAULT_OPEN_WEEKDAYS, isOpenDayISO } from "../lib/op
 import { serviceNameOf } from "../lib/service-catalog";
 import { shopConfigApi } from "../lib/shop-config-api";
 import { whatsAppForAppointment } from "../lib/whatsapp";
+import { useCompanionAppointments } from "./useCompanionAppointments";
 import { useServices } from "./useServices";
 
 function isNotFound(error: unknown): boolean {
@@ -69,6 +70,10 @@ export function useAppointmentDetailModal(appointmentId: string, onClose: () => 
       ? `${closedDayMessage(appt.date).replace(" Elegí otro día.", "")} Reprogramá esta cita.`
       : null;
   const serviceName = appt ? serviceNameOf(appt, servicesById) : "";
+  // Mascotas que van juntas: se nombra a las compañeras y, si tienen cita ese
+  // mismo día, se ofrece cancelarlas también.
+  const companions = useCompanionAppointments(appt);
+
   const whatsApp = appt && pet && owner ? whatsAppForAppointment({ ...appt, pet }, owner) : null;
 
   function goToOwner() {
@@ -102,5 +107,8 @@ export function useAppointmentDetailModal(appointmentId: string, onClose: () => 
     closedDayWarning,
     whatsApp,
     goToOwner,
+    goesWith: companions.goesWith,
+    companionAppts: companions.appointments,
+    companionApptNames: companions.names,
   };
 }

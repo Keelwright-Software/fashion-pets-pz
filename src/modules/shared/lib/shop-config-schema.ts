@@ -23,6 +23,15 @@ export const capacityFormSchema = z.object({
         value === "" ? "Ingresá el máximo de mascotas por día." : positiveIntegerIssue(value);
       if (issue) ctx.addIssue({ code: "custom", message: issue });
     }),
+  // Cupo propio de Grooming completo (los servicios del catálogo tienen el suyo).
+  maxFullGroomPerDay: z
+    .string()
+    .trim()
+    .superRefine((value, ctx) => {
+      const issue =
+        value === "" ? "Ingresá cuántos grooming completos por día." : positiveIntegerIssue(value);
+      if (issue) ctx.addIssue({ code: "custom", message: issue });
+    }),
 });
 
 export type CapacityFormValues = z.infer<typeof capacityFormSchema>;

@@ -13,6 +13,12 @@ export const serviceFormSchema = z.object({
   durationSmallMinutes: minutes,
   durationMediumMinutes: minutes,
   durationExtraLargeMinutes: minutes,
+  maxPetsPerDay: z
+    .string()
+    .trim()
+    .min(1, "Ingresá cuántas mascotas por día.")
+    .refine((v) => /^\d+$/.test(v) && Number(v) >= 1, "Debe ser un número entero mayor a 0.")
+    .refine((v) => Number(v) <= 500, "Máximo 500 mascotas por día."),
 });
 
 export type ServiceFormValues = z.infer<typeof serviceFormSchema>;

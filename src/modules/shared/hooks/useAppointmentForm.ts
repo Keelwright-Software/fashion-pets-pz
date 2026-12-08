@@ -11,10 +11,12 @@ import { appointmentsApi, type AppointmentInput } from "../lib/appointments-api"
 import { fromISODate, minutesToTime, timeToMinutes } from "../lib/date-utils";
 import { DAY_LABEL, DAY_OPTIONS, FULL_GROOM_LABEL } from "../lib/labels";
 import { closedDayMessage, DEFAULT_OPEN_WEEKDAYS, isOpenDayISO } from "../lib/open-days";
+import { PartialMoveError, partialMoveMessage, shiftedStart } from "../lib/pet-groups";
 import { durationFor } from "../lib/service-catalog";
 import { waitingListApi } from "../lib/waiting-list-api";
 import { shopConfigApi } from "../lib/shop-config-api";
 import type { Appointment, Weekday } from "../types";
+import { useCompanionAppointments } from "./useCompanionAppointments";
 import { usePetOptions } from "./usePetOptions";
 import { useServices } from "./useServices";
 
@@ -194,10 +196,42 @@ export function useAppointmentForm({
     ];
   }, [activeServices, servicesById, appointment?.serviceId, waitingEntryId]);
 
+  // Mascotas que van juntas: al cambiar fecha u horario de una, se ofrece
+  // mover también las citas de su grupo de ese día (marcado por defecto), a la
+  // misma distancia que tenían.
+  const companions = useCompanionAppointments(appointment);
+  const [moveCompanions, setMoveCompanions] = useState(true);
+  const offerMoveCompanions =
+    editing &&
+    companions.appointments.length > 0 &&
+    petId === appointment.petId &&
+    !!date &&
+    !!startTime &&
+    (date !== appointment.date || startTime !== appointment.startTime);
+
+  async function updateWithCompanions(current: Appointment, input: AppointmentInput) {
+    const saved = await appointmentsApi.update(current.id, input);
+    if (offerMoveCompanions && moveCompanions) {
+      const moved = [companions.nameOf(current.petId)];
+      for (const c of companions.appointments) {
+        try {
+          await appointmentsApi.update(c.id, {
+            date: input.date,
+            startTime: shiftedStart(c.startTime, current.startTime, input.startTime),
+          });
+          moved.push(companions.nameOf(c.petId));
+        } catch (err) {
+          throw new PartialMoveError(moved, companions.nameOf(c.petId), err);
+        }
+      }
+    }
+    return saved;
+  }
+
   const mutation = useMutation({
     mutationFn: (input: AppointmentInput) =>
       editing
-        ? appointmentsApi.update(appointment.id, input)
+        ? updateWithCompanions(appointment, input)
         : waitingEntryId
           ? // Desde el panel de lista de espera: la aprobación crea la cita
             // (grooming completo, origen "lista de espera") y saca la entrada.
@@ -215,7 +249,13 @@ export function useAppointmentForm({
       onSaved?.(saved);
       onClose();
     },
-    onError: (err: unknown) => setError(translateAppointmentError(err)),
+    onError: (err: unknown) => {
+      // La principal ya se guardó: se refresca para mostrarla donde quedó.
+      if (err instanceof PartialMoveError) {
+        void queryClient.invalidateQueries({ queryKey: ["appointments"] });
+      }
+      setError(partialMoveMessage(err, translateAppointmentError));
+    },
   });
 
   function onValid(values: AppointmentFormValues) {
@@ -247,6 +287,10 @@ export function useAppointmentForm({
     hoursError,
     closedDayError,
     dayDeviationWarning,
+    companionNames: offerMoveCompanions ? companions.names : null,
+    companionCount: companions.appointments.length,
+    moveCompanions,
+    setMoveCompanions,
     submitting: mutation.isPending,
     error,
     clearError: () => setError(null),

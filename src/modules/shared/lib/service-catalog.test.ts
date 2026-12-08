@@ -10,6 +10,7 @@ const BATH: Service = {
   durationSmallMinutes: 30,
   durationMediumMinutes: 45,
   durationExtraLargeMinutes: 60,
+  maxPetsPerDay: 4,
   active: true,
 };
 const byId = new Map([[BATH.id, BATH]]);
@@ -45,9 +46,10 @@ describe("serviceFormSchema", () => {
     durationSmallMinutes: "30",
     durationMediumMinutes: "45",
     durationExtraLargeMinutes: "60",
+    maxPetsPerDay: "4",
   };
 
-  it("accepts a name and three whole durations", () => {
+  it("accepts a name, three whole durations and a daily cap", () => {
     expect(serviceFormSchema.safeParse(valid).success).toBe(true);
   });
 
@@ -56,6 +58,9 @@ describe("serviceFormSchema", () => {
     [{ durationSmallMinutes: "0" }, "Debe ser un número entero mayor a 0."],
     [{ durationMediumMinutes: "12.5" }, "Debe ser un número entero mayor a 0."],
     [{ durationExtraLargeMinutes: "" }, "Ingresá los minutos."],
+    [{ maxPetsPerDay: "" }, "Ingresá cuántas mascotas por día."],
+    [{ maxPetsPerDay: "0" }, "Debe ser un número entero mayor a 0."],
+    [{ maxPetsPerDay: "501" }, "Máximo 500 mascotas por día."],
   ])("rejects %j", (patch, message) => {
     const result = serviceFormSchema.safeParse({ ...valid, ...patch });
     expect(result.success).toBe(false);

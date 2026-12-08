@@ -5,13 +5,21 @@ import { useMutation, useQueryClient, type QueryKey } from "@tanstack/react-quer
 
 import { translateAppointmentError } from "../lib/api-errors";
 import { appointmentsApi, type AppointmentInput } from "../lib/appointments-api";
+import { PartialMoveError, partialMoveMessage } from "../lib/pet-groups";
 import { announceVacatedSlot } from "../lib/vacated-slot";
 import type { Appointment } from "../types";
 
 interface RescheduleContext {
   previous: [QueryKey, Appointment[] | undefined][];
-  /** La cita antes de moverla, para saber qué lugar quedó libre. */
-  before: Appointment | undefined;
+  /** Las citas antes de moverlas, para saber qué lugares quedaron libres. */
+  before: Appointment[];
+}
+
+export interface AppointmentMove {
+  id: string;
+  input: Partial<AppointmentInput>;
+  /** Para el mensaje si una del grupo no se pudo mover. */
+  petName: string;
 }
 
 // Reprogramar por drag-and-drop (HU-2.3) es un PATCH normal — mismo
@@ -27,37 +35,62 @@ interface RescheduleContext {
 // move, se revierte al snapshot tomado antes de mutar. El refetch en
 // onSettled sigue corriendo igual, para recoger datos que el cliente no
 // puede predecir (p.ej. el auto-flag de "desvío de día fijo").
+//
+// Mascotas que van juntas: se pueden mover varias citas de una vez (la
+// principal y las de su grupo). Salen en orden, una por una — el API valida
+// capacidad cita por cita —, y si una falla las anteriores ya quedaron: el
+// mensaje lo dice y el refetch muestra el estado real.
 export function useRescheduleAppointment() {
   const queryClient = useQueryClient();
   const [error, setError] = useState<string | null>(null);
 
-  const mutation = useMutation<
-    Appointment,
-    unknown,
-    { id: string; input: Partial<AppointmentInput> },
-    RescheduleContext
-  >({
-    mutationFn: ({ id, input }) => appointmentsApi.update(id, input),
-    onMutate: async ({ id, input }) => {
+  const mutation = useMutation<Appointment[], unknown, AppointmentMove[], RescheduleContext>({
+    mutationFn: async (moves) => {
+      const done: Appointment[] = [];
+      for (const [i, move] of moves.entries()) {
+        try {
+          done.push(await appointmentsApi.update(move.id, move.input));
+        } catch (err) {
+          if (i === 0) throw err;
+          throw new PartialMoveError(
+            moves.slice(0, i).map((m) => m.petName),
+            move.petName,
+            err,
+          );
+        }
+      }
+      return done;
+    },
+    onMutate: async (moves) => {
       await queryClient.cancelQueries({ queryKey: ["appointments"] });
       const previous = queryClient.getQueriesData<Appointment[]>({ queryKey: ["appointments"] });
-      const before = previous.flatMap(([, data]) => data ?? []).find((appt) => appt.id === id);
+      const inputs = new Map(moves.map((m) => [m.id, m.input]));
+      // La misma cita puede estar en varias queries (rango visible + "hoy").
+      const before = [
+        ...new Map(
+          previous
+            .flatMap(([, data]) => data ?? [])
+            .filter((appt) => inputs.has(appt.id))
+            .map((appt) => [appt.id, appt]),
+        ).values(),
+      ];
       queryClient.setQueriesData<Appointment[]>({ queryKey: ["appointments"] }, (old) =>
-        old?.map((appt) => (appt.id === id ? { ...appt, ...input } : appt)),
+        old?.map((appt) => (inputs.has(appt.id) ? { ...appt, ...inputs.get(appt.id) } : appt)),
       );
       return { previous, before };
     },
     onSuccess: (moved, _vars, context) => {
       // HU-5.2: moverla a otro día deja libre el lugar original.
-      if (context.before && context.before.date !== moved.date) {
-        announceVacatedSlot(context.before);
+      for (const appt of moved) {
+        const was = context.before.find((b) => b.id === appt.id);
+        if (was && was.date !== appt.date) announceVacatedSlot(was);
       }
     },
     onError: (err, _vars, context) => {
       context?.previous.forEach(([queryKey, data]) => {
         queryClient.setQueryData(queryKey, data);
       });
-      setError(translateAppointmentError(err));
+      setError(partialMoveMessage(err, translateAppointmentError));
     },
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: ["appointments"] });
@@ -65,13 +98,10 @@ export function useRescheduleAppointment() {
   });
 
   return {
-    reschedule: (
-      id: string,
-      input: Partial<AppointmentInput>,
-      callbacks?: { onSettled?: () => void },
-    ) => {
+    /** La primera es la que movió el usuario; las demás, las de su grupo. */
+    reschedule: (moves: AppointmentMove[], callbacks?: { onSettled?: () => void }) => {
       setError(null);
-      mutation.mutate({ id, input }, { onSettled: callbacks?.onSettled });
+      mutation.mutate(moves, { onSettled: callbacks?.onSettled });
     },
     submitting: mutation.isPending,
     error,

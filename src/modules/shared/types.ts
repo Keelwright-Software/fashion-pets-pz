@@ -47,6 +47,8 @@ export interface Pet {
   lat: number | null;
   lng: number | null;
   avgServiceDuration: number | null;
+  // Solo en las listas generales (GET /pets con q o paginada): para distinguir nombres repetidos.
+  ownerName?: string | null;
   // Solo vienen en la ficha del dueño (GET /pets?ownerId=…): resumen de citas.
   lastAppointmentDate?: string | null;
   appointmentCount?: number;
@@ -73,6 +75,8 @@ export interface Service {
   durationSmallMinutes: number;
   durationMediumMinutes: number;
   durationExtraLargeMinutes: number;
+  /** Cupo diario del servicio; null = sin definir todavía (solo rige el cupo general). */
+  maxPetsPerDay: number | null;
   active: boolean;
 }
 
@@ -95,6 +99,8 @@ export interface BlackoutPeriod {
 
 export interface ShopConfig {
   maxPetsPerDay: number;
+  /** Cupo diario propio de Grooming completo; null = sin definir (solo rige el general). */
+  maxFullGroomPerDay: number | null;
   /** Días de la semana que se atiende (por defecto lunes a sábado). */
   openWeekdays: Weekday[];
   openTime: string;
