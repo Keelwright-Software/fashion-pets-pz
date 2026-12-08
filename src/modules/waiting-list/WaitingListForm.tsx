@@ -5,6 +5,7 @@ import { PawPrintsSpinner } from "@/modules/shared/components/PawPrintsSpinner";
 import type { WaitingEntry } from "@/modules/shared/lib/waiting-list-api";
 
 import { useWaitingListForm } from "./hooks/useWaitingListForm";
+import { FormDatePicker } from "@/modules/shared/components/FormDatePicker";
 
 interface WaitingListFormProps {
   entry: WaitingEntry | null;
@@ -59,11 +60,23 @@ export function WaitingListForm(props: WaitingListFormProps) {
         <div className="inline-actions inline-actions-loose">
           <div className="field">
             <label htmlFor="wl-start">Desde (opcional)</label>
-            <input type="date" id="wl-start" {...f.register("preferredStartDate")} />
+            <FormDatePicker
+              control={f.control}
+              name="preferredStartDate"
+              id="wl-start"
+              placeholder="Sin fecha"
+              clearable
+            />
           </div>
           <div className={`field ${f.errors.preferredEndDate ? "has-error" : ""}`}>
             <label htmlFor="wl-end">Hasta (opcional)</label>
-            <input type="date" id="wl-end" {...f.register("preferredEndDate")} />
+            <FormDatePicker
+              control={f.control}
+              name="preferredEndDate"
+              id="wl-end"
+              placeholder="Sin fecha"
+              clearable
+            />
             <span className="error-msg">{f.errors.preferredEndDate?.message}</span>
           </div>
         </div>

@@ -5,6 +5,8 @@ import { Modal, ModalHeader } from "./Modal";
 import { PawPrintsSpinner } from "./PawPrintsSpinner";
 import type { Appointment } from "../types";
 import { useAppointmentForm } from "../hooks/useAppointmentForm";
+import { FormDatePicker } from "./FormDatePicker";
+import { isOpenDayISO } from "../lib/open-days";
 
 interface AppointmentFormProps {
   appointment?: Appointment | null;
@@ -30,6 +32,8 @@ export function AppointmentForm({
   const {
     editing,
     register,
+    control,
+    openWeekdays,
     registerDuration,
     errors,
     petOptions,
@@ -121,7 +125,12 @@ export function AppointmentForm({
               className={`field ${errors.date || closedDayError ? "has-error" : dayDeviationWarning ? "has-warning" : ""}`}
             >
               <label htmlFor="af-date">Fecha</label>
-              <input type="date" id="af-date" {...register("date")} />
+              <FormDatePicker
+                control={control}
+                name="date"
+                id="af-date"
+                isDisabled={(iso) => !isOpenDayISO(iso, openWeekdays)}
+              />
               {errors.date?.message || closedDayError ? (
                 <span className="error-msg">{errors.date?.message ?? closedDayError}</span>
               ) : dayDeviationWarning ? (

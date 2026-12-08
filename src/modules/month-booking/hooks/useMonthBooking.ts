@@ -120,6 +120,7 @@ export function useMonthBooking() {
     updateEntry,
     removeEntry,
     warningFor,
+    isClosedDay: (iso: string) => Boolean(openWeekdays && !isOpenDayISO(iso, openWeekdays)),
     readyCount: items.length,
     submit: () => {
       setOutcome(null);

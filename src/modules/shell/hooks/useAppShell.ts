@@ -5,15 +5,34 @@ import { useEffect, useState } from "react";
 
 import { supabase } from "@/modules/shared/lib/supabase-client";
 
-export const NAV_LINKS = [
-  { href: "/agenda", label: "Agenda" },
-  { href: "/month-booking", label: "Agendar por mes" },
-  { href: "/owners", label: "Dueños" },
-  { href: "/pet-groups", label: "Parejas" },
-  { href: "/waiting-list", label: "Lista de espera" },
-  { href: "/pickups", label: "Pickups" },
-  { href: "/config", label: "Configuración" },
+import type { NavIconName } from "../NavIcon";
+
+export interface NavLink {
+  href: string;
+  label: string;
+  icon: NavIconName;
+}
+
+// El menú lateral, agrupado por tarea. Configuración va abajo, junto a Salir.
+export const NAV_GROUPS: { label: string; links: NavLink[] }[] = [
+  {
+    label: "Citas",
+    links: [
+      { href: "/agenda", label: "Agenda", icon: "agenda" },
+      { href: "/month-booking", label: "Agendar por mes", icon: "month" },
+      { href: "/waiting-list", label: "Lista de espera", icon: "waiting" },
+      { href: "/pickups", label: "Pickups", icon: "pickups" },
+    ],
+  },
+  {
+    label: "Clientes",
+    links: [
+      { href: "/owners", label: "Dueños", icon: "owners" },
+      { href: "/pet-groups", label: "Parejas", icon: "pairs" },
+    ],
+  },
 ];
+export const CONFIG_LINK: NavLink = { href: "/config", label: "Configuración", icon: "config" };
 
 export function useAppShell() {
   const pathname = usePathname();
@@ -38,6 +57,16 @@ export function useAppShell() {
       active = false;
     };
   }, [router]);
+
+  // El menú móvil se cierra con Escape, como cualquier panel que se abre.
+  useEffect(() => {
+    if (!navOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setNavOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [navOpen]);
 
   function isActive(href: string) {
     return pathname === href || (href !== "/agenda" && pathname.startsWith(href));

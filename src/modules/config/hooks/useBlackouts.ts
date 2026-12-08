@@ -231,6 +231,7 @@ export function useBlackouts() {
     loadError: periodsQuery.isError,
     reload: () => void periodsQuery.refetch(),
     register: form.register,
+    control: form.control,
     errors: form.formState.errors,
     handleSubmit,
     editingId,
