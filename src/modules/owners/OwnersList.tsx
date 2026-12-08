@@ -27,7 +27,7 @@ export function OwnersList() {
       <div className="field field-search">
         <input
           type="search"
-          placeholder="Buscar por nombre o teléfono…"
+          placeholder="Buscar por dueño, mascota o teléfono…"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
