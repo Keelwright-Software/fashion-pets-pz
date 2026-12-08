@@ -11,6 +11,11 @@ function durationsLabel(s: Service): string {
   return `Pequeño ${s.durationSmallMinutes} · Mediano ${s.durationMediumMinutes} · Extra grande ${s.durationExtraLargeMinutes} min`;
 }
 
+export function capacityLabel(s: Pick<Service, "maxPetsPerDay">): string {
+  if (s.maxPetsPerDay == null) return "Mascotas por día: sin definir";
+  return `Hasta ${s.maxPetsPerDay} ${s.maxPetsPerDay === 1 ? "mascota" : "mascotas"} por día`;
+}
+
 const DURATION_FIELDS = [
   { name: "durationSmallMinutes", id: "sf-small", label: "Pequeño (min)" },
   { name: "durationMediumMinutes", id: "sf-medium", label: "Mediano (min)" },
@@ -54,6 +59,8 @@ export function ServicesSection() {
                 {!svc.active ? <span className="badge badge-incomplete"> Desactivado</span> : null}
                 <br />
                 <span className="text-small">{durationsLabel(svc)}</span>
+                <br />
+                <span className="text-small">{capacityLabel(svc)}</span>
               </span>
               <span>
                 <button className="btn btn-text btn-sm" onClick={() => s.openEdit(svc)}>
@@ -93,6 +100,15 @@ export function ServicesSection() {
                   <span className="error-msg">{s.errors[f.name]?.message}</span>
                 </div>
               ))}
+            </div>
+            <div className={`field ${s.errors.maxPetsPerDay ? "has-error" : ""}`}>
+              <label htmlFor="sf-max-per-day">Cantidad de mascotas por día</label>
+              <input id="sf-max-per-day" inputMode="numeric" {...s.register("maxPetsPerDay")} />
+              <span className="text-small">
+                Máximo de citas de este servicio en un mismo día, además del cupo general de la
+                tienda.
+              </span>
+              <span className="error-msg">{s.errors.maxPetsPerDay?.message}</span>
             </div>
             <div className="modal-actions">
               <button type="button" className="btn btn-ghost" onClick={s.close}>
