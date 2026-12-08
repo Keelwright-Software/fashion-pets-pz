@@ -7,8 +7,10 @@ import { translateApiError } from "@/modules/shared/lib/api-errors";
 import {
   shopConfigApi,
   type ShopConfigImpact,
+  type ShopConfigImpactParams,
   type ShopConfigInput,
 } from "@/modules/shared/lib/shop-config-api";
+import type { ShopConfig } from "@/modules/shared/types";
 
 export type ImpactKind = "capacity" | "hours";
 
@@ -31,13 +33,37 @@ function hasImpact(impact: ShopConfigImpact): boolean {
 //   4. refrescar la agenda (y avisar si ese refresco falla).
 // `onCancel`: el Admin descartó el cambio desde un modal — el form vuelve a
 // mostrar el valor guardado en vez de quedarse con el que no se guardó.
-export function useShopConfigSave(kind: ImpactKind, onCancel?: () => void) {
+//
+// Por defecto guarda un PATCH de /shop-config. `persist` y `scanParams` dejan
+// usar el mismo flujo para otra cosa (la card de Capacidad guarda también los
+// cupos de los servicios); `scanParams` devuelve null cuando no hay nada que
+// revisar (p. ej. no cambió el cupo de Grooming completo).
+export interface ShopConfigSaveOptions<TInput> {
+  persist: (input: TInput) => Promise<ShopConfig>;
+  scanParams: (input: TInput) => ShopConfigImpactParams | null;
+}
+
+const DEFAULT_OPTIONS: ShopConfigSaveOptions<ShopConfigInput> = {
+  persist: shopConfigApi.update,
+  scanParams: (input) => ({
+    openTime: input.openTime,
+    closeTime: input.closeTime,
+    maxFullGroomPerDay: input.maxFullGroomPerDay,
+    openWeekdays: input.openWeekdays,
+  }),
+};
+
+export function useShopConfigSave<TInput = ShopConfigInput>(
+  kind: ImpactKind,
+  onCancel?: () => void,
+  options: ShopConfigSaveOptions<TInput> = DEFAULT_OPTIONS as unknown as ShopConfigSaveOptions<TInput>,
+) {
   const queryClient = useQueryClient();
   const [pending, setPending] = useState<{
-    input: ShopConfigInput;
+    input: TInput;
     impact: ShopConfigImpact;
   } | null>(null);
-  const [scanFailedFor, setScanFailedFor] = useState<ShopConfigInput | null>(null);
+  const [scanFailedFor, setScanFailedFor] = useState<TInput | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refreshFailed, setRefreshFailed] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -45,7 +71,7 @@ export function useShopConfigSave(kind: ImpactKind, onCancel?: () => void) {
   const scan = useMutation({ mutationFn: shopConfigApi.impact });
 
   const save = useMutation({
-    mutationFn: shopConfigApi.update,
+    mutationFn: (input: TInput) => options.persist(input),
     onSuccess: async (config) => {
       queryClient.setQueryData(["shop-config"], config);
       setPending(null);
@@ -65,20 +91,17 @@ export function useShopConfigSave(kind: ImpactKind, onCancel?: () => void) {
     },
   });
 
-  async function submit(input: ShopConfigInput) {
+  async function submit(input: TInput) {
     setSaved(false);
     setScanFailedFor(null);
+    const params = options.scanParams(input);
+    if (!params) {
+      save.mutate(input);
+      return;
+    }
     let impact: ShopConfigImpact;
     try {
-      impact = relevantImpact(
-        kind,
-        await scan.mutateAsync({
-          openTime: input.openTime,
-          closeTime: input.closeTime,
-          maxPetsPerDay: input.maxPetsPerDay,
-          openWeekdays: input.openWeekdays,
-        }),
-      );
+      impact = relevantImpact(kind, await scan.mutateAsync(params));
     } catch {
       setScanFailedFor(input);
       return;
@@ -130,4 +153,7 @@ export function useShopConfigSave(kind: ImpactKind, onCancel?: () => void) {
   };
 }
 
-export type ShopConfigSave = ReturnType<typeof useShopConfigSave>;
+// Lo que usan los modales: no dependen del tipo de lo que se guarda.
+export type ShopConfigSave = Omit<ReturnType<typeof useShopConfigSave>, "submit" | "pending"> & {
+  pending: { impact: ShopConfigImpact } | null;
+};

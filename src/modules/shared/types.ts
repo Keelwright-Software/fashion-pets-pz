@@ -75,8 +75,8 @@ export interface Service {
   durationSmallMinutes: number;
   durationMediumMinutes: number;
   durationExtraLargeMinutes: number;
-  /** Cupo diario del servicio; null = sin definir todavía (solo rige el cupo general). */
-  maxPetsPerDay: number | null;
+  /** Cupo diario del servicio. La capacidad del día es la suma de todos los cupos. */
+  maxPetsPerDay: number;
   active: boolean;
 }
 
@@ -98,9 +98,11 @@ export interface BlackoutPeriod {
 }
 
 export interface ShopConfig {
-  maxPetsPerDay: number;
-  /** Cupo diario propio de Grooming completo; null = sin definir (solo rige el general). */
-  maxFullGroomPerDay: number | null;
+  /**
+   * Cupo diario de Grooming completo. No hay un cupo general: la capacidad del
+   * día es la suma de este y los cupos de los servicios activos (ver `dailyCapacity`).
+   */
+  maxFullGroomPerDay: number;
   /** Días de la semana que se atiende (por defecto lunes a sábado). */
   openWeekdays: Weekday[];
   openTime: string;

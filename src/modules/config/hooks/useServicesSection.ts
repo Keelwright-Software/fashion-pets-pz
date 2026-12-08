@@ -16,8 +16,14 @@ const EMPTY_FORM: ServiceFormValues = {
   durationSmallMinutes: "",
   durationMediumMinutes: "",
   durationExtraLargeMinutes: "",
-  maxPetsPerDay: "",
 };
+
+/**
+ * Cupo con el que nace un servicio nuevo. El API lo exige al crear, pero el
+ * formulario de servicios no maneja capacidad: el servicio aparece en la card
+ * Capacidad con este valor y ahí se ajusta, junto con los demás.
+ */
+export const NEW_SERVICE_DAILY_CAP = 1;
 
 function toFormValues(s: Service): ServiceFormValues {
   return {
@@ -25,8 +31,6 @@ function toFormValues(s: Service): ServiceFormValues {
     durationSmallMinutes: String(s.durationSmallMinutes),
     durationMediumMinutes: String(s.durationMediumMinutes),
     durationExtraLargeMinutes: String(s.durationExtraLargeMinutes),
-    // Un servicio de antes del cupo por servicio llega sin valor: el form lo pide.
-    maxPetsPerDay: s.maxPetsPerDay == null ? "" : String(s.maxPetsPerDay),
   };
 }
 
@@ -51,6 +55,7 @@ export function useServicesSection() {
         ? servicesApi.update(editing.id, input)
         : servicesApi.create(input as ServiceInput, idempotencyKey.current),
     onSuccess: () => {
+      // También refresca la card Capacidad (lee la misma query).
       void queryClient.invalidateQueries({ queryKey: ["services"] });
       setEditing(null);
     },
@@ -81,7 +86,7 @@ export function useServicesSection() {
       durationSmallMinutes: Number(values.durationSmallMinutes),
       durationMediumMinutes: Number(values.durationMediumMinutes),
       durationExtraLargeMinutes: Number(values.durationExtraLargeMinutes),
-      maxPetsPerDay: Number(values.maxPetsPerDay),
+      ...(editing === "new" ? { maxPetsPerDay: NEW_SERVICE_DAILY_CAP } : {}),
     });
   });
 
