@@ -26,6 +26,7 @@ const BATH: Service = {
   durationSmallMinutes: 30,
   durationMediumMinutes: 45,
   durationExtraLargeMinutes: 60,
+  maxPetsPerDay: 4,
   active: true,
 };
 const OLD: Service = { ...BATH, id: "svc-old", name: "Deslanado", active: false };

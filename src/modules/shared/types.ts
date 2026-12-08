@@ -75,6 +75,8 @@ export interface Service {
   durationSmallMinutes: number;
   durationMediumMinutes: number;
   durationExtraLargeMinutes: number;
+  /** Cupo diario del servicio; null = sin definir todavía (solo rige el cupo general). */
+  maxPetsPerDay: number | null;
   active: boolean;
 }
 
@@ -97,6 +99,8 @@ export interface BlackoutPeriod {
 
 export interface ShopConfig {
   maxPetsPerDay: number;
+  /** Cupo diario propio de Grooming completo; null = sin definir (solo rige el general). */
+  maxFullGroomPerDay: number | null;
   /** Días de la semana que se atiende (por defecto lunes a sábado). */
   openWeekdays: Weekday[];
   openTime: string;
