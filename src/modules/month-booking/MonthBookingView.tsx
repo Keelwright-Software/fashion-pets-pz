@@ -10,6 +10,7 @@ import type { PetSize } from "@/modules/shared/types";
 
 import { useMonthBooking } from "./hooks/useMonthBooking";
 import { monthLabel } from "./lib/month-booking";
+import { DatePicker } from "@/modules/shared/components/DatePicker";
 
 // Agendado semiautomático: el Admin elige el mes, ve a qué mascotas les toca,
 // les pone fecha(s) y servicio, y agenda todo junto. La hora la calcula el
@@ -138,13 +139,14 @@ function PetRow({ pet, v }: { pet: MonthBookingPet; v: ReturnType<typeof useMont
             <div className={`field-row month-booking-entry ${state}`} key={entry.key}>
               <div className={`field month-booking-date ${state}`}>
                 <label htmlFor={`mb-date-${entry.key}`}>Fecha</label>
-                <input
-                  type="date"
+                <DatePicker
                   id={`mb-date-${entry.key}`}
+                  value={entry.date}
                   min={v.minDate}
                   max={v.maxDate}
-                  value={entry.date}
-                  onChange={(e) => v.updateEntry(entry.key, { date: e.target.value })}
+                  isDisabled={v.isClosedDay}
+                  invalid={Boolean(entry.error)}
+                  onChange={(date) => v.updateEntry(entry.key, { date })}
                 />
               </div>
               <div className="field month-booking-service">

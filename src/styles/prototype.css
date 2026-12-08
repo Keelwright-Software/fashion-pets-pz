@@ -64,6 +64,10 @@
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-fast: 150ms;
   --dur-menu: 200ms;
+  /* Para lo que recorre distancia en pantalla (el ancho del menú): arranca y
+     frena suave, en vez de saltar en el primer cuadro como --ease. */
+  --ease-move: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-move: 280ms;
 
   --focus-ring: 0 0 0 3px rgba(217, 113, 60, 0.3);
 }
@@ -212,25 +216,32 @@ input[type="radio"] {
   flex-wrap: wrap;
 }
 
+/* Shell: menú lateral de 240 a la izquierda, contenido fluido a la derecha. */
 .app-shell {
   min-height: 100vh;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
 }
-.topbar {
-  display: flex;
-  align-items: center;
-  gap: var(--space-5);
-  min-height: 56px;
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
-  padding: var(--space-2) var(--space-5);
+.main-content {
+  min-width: 0;
+}
+.sidebar {
   position: sticky;
   top: 0;
-  z-index: 20;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-5) var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-border);
+  overflow-y: auto;
 }
-.topbar-brand {
+.sidebar-brand {
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  padding: 0 var(--space-3);
   font-family: var(--font-display);
   font-weight: 500;
   font-size: 1.125rem;
@@ -240,26 +251,106 @@ input[type="radio"] {
   display: inline-flex;
   color: var(--color-primary-dark);
 }
-.main-nav {
+.sidebar-nav {
   display: flex;
-  gap: var(--space-1);
+  flex-direction: column;
+  gap: var(--space-5);
   flex: 1;
 }
-.nav-link {
-  display: inline-flex; /* [Next] es <Link>, no <button> */
-  align-items: center;
-  min-height: 36px;
-  text-decoration: none; /* [Next] */
-  background: none;
-  border: none;
+.sidebar-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+/* El rótulo va más cerca de sus ítems que del grupo de arriba. */
+.sidebar-label {
   padding: 0 var(--space-3);
-  border-radius: var(--radius-md);
+  margin-bottom: var(--space-1);
+  font-size: var(--text-small);
   color: var(--color-text-secondary);
+}
+.sidebar-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+/* Quién usa la app: una tarjeta quieta al fondo del menú. El avatar de 28
+   queda centrado en la columna de íconos (12 + 7 + 14 = 33 abierto,
+   11 + 7 + 14 = 32 oculto). */
+.sidebar-user {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  margin-top: var(--space-2);
+  padding: 7px;
+  overflow: hidden;
+  gap: var(--space-2);
+  background: var(--color-neutral-50);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+.user-avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin: -1px; /* compensa el borde: el avatar queda en su eje */
+  border-radius: 50%;
+  background: var(--color-primary-tint);
+  color: var(--color-primary-dark);
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.sidebar-user-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.sidebar-user-name,
+.sidebar-user-email {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+.sidebar-user-name {
+  font-size: var(--text-small);
+  font-weight: 500;
+  color: var(--color-neutral-900);
+}
+.sidebar-user-email {
+  font-size: 0.75rem; /* 12: un correo común entra entero; el resto, en el title */
+  color: var(--color-text-secondary);
+}
+.nav-link {
+  display: flex; /* [Next] es <Link>, no <button> */
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  text-decoration: none; /* [Next] */
+  text-align: left;
+  font: inherit;
   font-size: var(--text-body);
   font-weight: 500;
+  background: none;
+  border: none;
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+  cursor: pointer;
   transition:
     background-color var(--dur-fast) var(--ease),
     color var(--dur-fast) var(--ease);
+}
+.nav-link svg {
+  flex-shrink: 0;
 }
 .nav-link:hover {
   background: var(--color-neutral-50);
@@ -271,12 +362,69 @@ input[type="radio"] {
   color: var(--color-neutral-900);
   box-shadow: inset 0 0 0 1px var(--color-border);
 }
+.nav-link.is-active svg {
+  color: var(--color-primary-dark);
+}
 .nav-link:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
 }
-.mobile-nav-toggle {
+.nav-link:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.mobile-topbar,
+.sidebar-scrim {
   display: none;
+}
+
+/* Menú oculto (solo escritorio): se angosta a una columna de íconos de 64.
+   Los íconos no se mueven: el padding queda igual y la columna recorta los
+   textos, que se funden. Siguen en el DOM como nombre accesible. */
+@media (min-width: 901px) {
+  .app-shell {
+    transition: grid-template-columns var(--dur-move) var(--ease-move);
+  }
+  .sidebar {
+    transition: padding var(--dur-move) var(--ease-move);
+  }
+  .app-shell.is-collapsed {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+  .sidebar {
+    overflow-x: hidden;
+  }
+  .sidebar .nav-link,
+  .sidebar-brand,
+  .sidebar-label {
+    white-space: nowrap;
+  }
+  /* Al abrir, los textos aparecen cuando ya hay lugar; al cerrar, se van
+     primero, antes de que la columna los recorte. */
+  .nav-label,
+  .sidebar-label {
+    transition: opacity var(--dur-menu) var(--ease) 100ms;
+  }
+  .is-collapsed .nav-label,
+  .is-collapsed .sidebar-label {
+    opacity: 0;
+    transition-duration: var(--dur-fast);
+    transition-delay: 0ms;
+  }
+  /* Oculto, la tarjeta del usuario se vuelve solo el avatar. */
+  .sidebar-user {
+    transition:
+      background-color var(--dur-fast) var(--ease),
+      border-color var(--dur-fast) var(--ease);
+  }
+  .is-collapsed .sidebar-user {
+    background-color: transparent;
+    border-color: transparent;
+  }
+  /* 11 en vez de 12: centra el ícono de 18 en la columna de 64. */
+  .is-collapsed .sidebar {
+    padding-inline: 11px;
+  }
 }
 
 /* ===================== BUTTONS ===================== */
@@ -1533,25 +1681,208 @@ button.data-row {
   }
 }
 
+/* ===================== DATE PICKER ===================== */
+/* Campo con el mismo cuerpo que los inputs; el calendario se abre debajo. */
+.date-picker {
+  position: relative;
+}
+.date-picker-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 40px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-neutral-900);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
+}
+.date-picker-field svg {
+  flex-shrink: 0;
+  color: var(--color-text-secondary);
+}
+.date-picker-field.is-empty .date-picker-value {
+  color: var(--color-text-secondary);
+}
+.date-picker-field:hover {
+  border-color: var(--color-neutral-900);
+}
+.date-picker-field:focus-visible,
+.date-picker-field[aria-expanded="true"] {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: var(--focus-ring);
+}
+.date-picker-field.is-invalid,
+.field.has-error .date-picker-field {
+  border-color: var(--color-danger);
+}
+.field.has-warning .date-picker-field {
+  border-color: var(--color-accent-dark);
+}
+.date-picker-popover {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  left: 0;
+  z-index: 50;
+  width: 296px;
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  animation: date-picker-in var(--dur-menu) var(--ease);
+}
+.date-picker-popover.is-above {
+  top: auto;
+  bottom: calc(100% + var(--space-1));
+  animation-name: date-picker-in-above;
+}
+@keyframes date-picker-in-above {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes date-picker-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.date-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-2);
+}
+.date-picker-title {
+  font-family: var(--font-display);
+  font-weight: 500;
+}
+.date-picker-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-neutral-900);
+  font-size: 1.125rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease);
+}
+.date-picker-nav:hover {
+  background: var(--color-neutral-50);
+}
+.date-picker-nav:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.date-picker-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.date-picker-row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+.date-picker-weekday {
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-small);
+  color: var(--color-text-secondary);
+}
+.date-picker-day,
+.date-picker-gap {
+  height: 36px;
+}
+.date-picker-day {
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-neutral-900);
+  font: inherit;
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
+}
+.date-picker-day:hover {
+  background: var(--color-raised);
+}
+.date-picker-day:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+/* Hoy: anillo fino; la huella queda solo en el "hoy" del calendario. */
+.date-picker-day.is-today {
+  box-shadow: inset 0 0 0 1px var(--color-border-strong);
+}
+.date-picker-day.is-selected {
+  background: var(--color-primary-dark);
+  color: #fff;
+  font-weight: 600;
+}
+.date-picker-day[aria-disabled="true"] {
+  color: var(--color-border-strong);
+  text-decoration: line-through;
+  cursor: not-allowed;
+  background: none;
+}
+.date-picker-foot {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
+}
+.date-picker-foot .btn-text {
+  margin-left: calc(-1 * var(--space-3));
+}
+.date-picker-foot .btn-text + .btn-text {
+  margin-left: 0;
+  margin-right: calc(-1 * var(--space-3));
+}
+
 /* ===================== RESPONSIVE ===================== */
-@media (max-width: 720px) {
-  .main-nav {
-    display: none;
-    flex-direction: column;
-    position: absolute;
-    top: 56px;
-    left: 0;
-    right: 0;
+/* Bajo 900 px el menú lateral pasa a ser un panel que se abre desde la barra. */
+@media (max-width: 900px) {
+  .app-shell {
+    display: block;
+  }
+  .mobile-topbar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    min-height: 56px;
+    padding: var(--space-2) var(--space-4);
     background: var(--color-surface);
     border-bottom: 1px solid var(--color-border);
-    padding: var(--space-3);
-    box-shadow: var(--shadow-md);
   }
-  .main-nav.is-open {
-    display: flex;
-  }
-  .nav-link {
-    min-height: 44px;
+  .mobile-topbar .sidebar-brand {
+    padding: 0;
   }
   .mobile-nav-toggle {
     display: inline-flex;
@@ -1562,14 +1893,38 @@ button.data-row {
     background: none;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
+    color: var(--color-neutral-900);
+  }
+  .sidebar {
     position: fixed;
-    top: 6px;
-    right: var(--space-4);
-    z-index: 25;
+    inset: 0 auto 0 0;
+    z-index: 40;
+    width: 280px;
+    max-width: 85vw;
+    transform: translateX(-100%);
+    transition: transform var(--dur-menu) var(--ease);
+    box-shadow: var(--shadow-md);
   }
-  .topbar {
-    flex-wrap: wrap;
+  .sidebar.is-open {
+    transform: translateX(0);
   }
+  /* En el panel móvil el menú siempre va completo. */
+  .sidebar-collapse {
+    display: none;
+  }
+  .sidebar .nav-link {
+    min-height: 44px;
+  }
+  .sidebar-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    background: rgb(30 24 18 / 0.32);
+  }
+}
+
+@media (max-width: 720px) {
   .screen {
     padding: var(--space-4) var(--space-3);
   }

@@ -53,6 +53,7 @@ export function usePetForm({
 
   const {
     register,
+    control,
     handleSubmit,
     getValues,
     setValue,
@@ -249,6 +250,7 @@ export function usePetForm({
   return {
     editing,
     register,
+    control,
     errors,
     setValue,
     hasOwnLocation: watch("hasOwnLocation"),
