@@ -2,6 +2,8 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import type { ShopConfig } from "@/modules/shared/types";
+
 import { useCapacityForm } from "./useCapacityForm";
 
 const impact = vi.fn();
@@ -18,19 +20,22 @@ vi.mock("@/modules/shared/lib/supabase-client", () => ({
   supabase: { auth: { getSession: () => Promise.resolve({ data: { session: null } }) } },
 }));
 
-const CONFIG = {
+const CONFIG: ShopConfig = {
   maxPetsPerDay: 6,
-  openWeekdays: ["monday" as const],
+  maxFullGroomPerDay: 4,
+  openWeekdays: ["monday"],
   openTime: "09:00",
   closeTime: "18:00",
 };
 
 // Mismos disparadores que los modales reales (ShopConfigSaveModals.tsx).
-function CapacityForm() {
-  const { register, handleSubmit, save } = useCapacityForm(CONFIG);
+function CapacityForm({ config = CONFIG }: { config?: ShopConfig }) {
+  const { register, errors, handleSubmit, save } = useCapacityForm(config);
   return (
     <form onSubmit={handleSubmit}>
       <input aria-label="max" {...register("maxPetsPerDay")} />
+      <input aria-label="groom" {...register("maxFullGroomPerDay")} />
+      <span>{errors.maxFullGroomPerDay?.message}</span>
       <button type="submit">Guardar</button>
       {save.pending ? (
         <button type="button" onClick={save.cancelPending}>
@@ -46,13 +51,13 @@ function CapacityForm() {
   );
 }
 
-function renderForm() {
+function renderForm(config?: ShopConfig) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
   render(
     <QueryClientProvider client={client}>
-      <CapacityForm />
+      <CapacityForm config={config} />
     </QueryClientProvider>,
   );
   return screen.getByLabelText("max") as HTMLInputElement;
@@ -89,5 +94,25 @@ describe("useCapacityForm (HU-4.2)", () => {
     fireEvent.click(screen.getByText("Guardar"));
     fireEvent.click(await screen.findByText("Cancelar revisión"));
     await waitFor(() => expect(input.value).toBe("6"));
+  });
+
+  it("saves the general and the full-groom caps together", async () => {
+    impact.mockResolvedValue({ outOfHours: [], overCapacityDays: [] });
+    update.mockResolvedValue({ ...CONFIG, maxFullGroomPerDay: 3 });
+    renderForm();
+
+    fireEvent.change(screen.getByLabelText("groom"), { target: { value: "3" } });
+    fireEvent.click(screen.getByText("Guardar"));
+    await waitFor(() => expect(update).toHaveBeenCalled());
+    expect(update.mock.calls[0]?.[0]).toEqual({ maxPetsPerDay: 6, maxFullGroomPerDay: 3 });
+  });
+
+  it("asks for the full-groom cap while it's still undefined", async () => {
+    renderForm({ ...CONFIG, maxFullGroomPerDay: null });
+    expect((screen.getByLabelText("groom") as HTMLInputElement).value).toBe("");
+
+    fireEvent.click(screen.getByText("Guardar"));
+    expect(await screen.findByText("Ingresá cuántos grooming completos por día.")).toBeTruthy();
+    expect(impact).not.toHaveBeenCalled();
   });
 });

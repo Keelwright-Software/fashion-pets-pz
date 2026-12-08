@@ -76,12 +76,20 @@ function CapacitySection({ config }: { config: ShopConfig }) {
   return (
     <div className="config-section card">
       <h2 className="text-h2">Capacidad</h2>
-      <span className="text-small">Máximo de mascotas por día (todas las citas cuentan).</span>
+      <span className="text-small">
+        Máximo de mascotas por día (todas las citas cuentan). Cada servicio del catálogo tiene
+        además su propio máximo, en Servicios.
+      </span>
       <form className="field-row" onSubmit={handleSubmit} noValidate>
         <div className={`field ${errors.maxPetsPerDay ? "has-error" : ""}`}>
           <label htmlFor="cf-max">Máximo de mascotas por día</label>
           <input id="cf-max" inputMode="numeric" {...register("maxPetsPerDay")} />
           <span className="error-msg">{errors.maxPetsPerDay?.message}</span>
+        </div>
+        <div className={`field ${errors.maxFullGroomPerDay ? "has-error" : ""}`}>
+          <label htmlFor="cf-max-groom">Grooming completo por día</label>
+          <input id="cf-max-groom" inputMode="numeric" {...register("maxFullGroomPerDay")} />
+          <span className="error-msg">{errors.maxFullGroomPerDay?.message}</span>
         </div>
         <SaveButton busy={save.busy} saved={save.saved} />
       </form>

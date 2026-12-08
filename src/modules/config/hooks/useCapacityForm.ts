@@ -17,15 +17,25 @@ export function useCapacityForm(config: ShopConfig | undefined) {
   const form = useForm<CapacityFormValues>({
     resolver: zodResolver(capacityFormSchema),
     // `values` re-sincroniza el form cuando llega (o cambia) la config.
-    values: config ? { maxPetsPerDay: String(config.maxPetsPerDay) } : undefined,
-    defaultValues: { maxPetsPerDay: "" },
+    values: config
+      ? {
+          maxPetsPerDay: String(config.maxPetsPerDay),
+          // Sin definir hasta que el Admin lo fije (migración 2026-12-07).
+          maxFullGroomPerDay:
+            config.maxFullGroomPerDay == null ? "" : String(config.maxFullGroomPerDay),
+        }
+      : undefined,
+    defaultValues: { maxPetsPerDay: "", maxFullGroomPerDay: "" },
   });
 
   // reset() sin argumentos vuelve a `values` (la config guardada).
   const save = useShopConfigSave("capacity", () => form.reset());
 
   const handleSubmit = form.handleSubmit((values) =>
-    save.submit({ maxPetsPerDay: Number(values.maxPetsPerDay) }),
+    save.submit({
+      maxPetsPerDay: Number(values.maxPetsPerDay),
+      maxFullGroomPerDay: Number(values.maxFullGroomPerDay),
+    }),
   );
 
   return { register: form.register, errors: form.formState.errors, handleSubmit, save };
