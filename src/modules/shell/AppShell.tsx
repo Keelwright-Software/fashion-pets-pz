@@ -11,11 +11,21 @@ import { VacatedSlotHost } from "@/modules/shared/components/SlotRecommendationM
 import { NavIcon } from "./NavIcon";
 import { CONFIG_LINK, NAV_GROUPS, useAppShell, type NavLink } from "./hooks/useAppShell";
 
-// Menú lateral fijo en escritorio; en pantallas chicas es un panel que se
-// abre desde la barra superior. La navegación la maneja next/navigation.
+// Menú lateral fijo en escritorio, que se puede ocultar hasta dejar solo la
+// columna de íconos; en pantallas chicas es un panel que se abre desde la
+// barra superior. La navegación la maneja next/navigation.
 export function AppShell({ children }: { children: ReactNode }) {
-  const { navOpen, checkingSession, loggingOut, isActive, closeNav, toggleNav, logout } =
-    useAppShell();
+  const {
+    navOpen,
+    collapsed,
+    checkingSession,
+    loggingOut,
+    isActive,
+    closeNav,
+    toggleNav,
+    toggleCollapsed,
+    logout,
+  } = useAppShell();
 
   if (checkingSession) {
     return null;
@@ -27,15 +37,16 @@ export function AppShell({ children }: { children: ReactNode }) {
       href={link.href}
       className={`nav-link ${isActive(link.href) ? "is-active" : ""}`}
       aria-current={isActive(link.href) ? "page" : undefined}
+      title={collapsed ? link.label : undefined}
       onClick={closeNav}
     >
       <NavIcon name={link.icon} />
-      <span>{link.label}</span>
+      <span className="nav-label">{link.label}</span>
     </Link>
   );
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell ${collapsed ? "is-collapsed" : ""}`}>
       <header className="mobile-topbar">
         <button
           className="mobile-nav-toggle"
@@ -59,7 +70,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <span className="brand-mark">
             <PawMark size={20} />
           </span>
-          Agenda
+          <span className="nav-label">Agenda</span>
         </div>
         <nav className="sidebar-nav" aria-label="Principal">
           {NAV_GROUPS.map((group) => (
@@ -71,9 +82,24 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
         <div className="sidebar-footer">
           {item(CONFIG_LINK)}
-          <button className="nav-link" onClick={logout} disabled={loggingOut}>
+          <button
+            className="nav-link"
+            onClick={logout}
+            disabled={loggingOut}
+            title={collapsed ? "Salir" : undefined}
+          >
             <NavIcon name="logout" />
-            <span>{loggingOut ? <PawPrintsSpinner /> : "Salir"}</span>
+            <span className="nav-label">{loggingOut ? <PawPrintsSpinner /> : "Salir"}</span>
+          </button>
+          <button
+            className="nav-link sidebar-collapse"
+            onClick={toggleCollapsed}
+            aria-expanded={!collapsed}
+            aria-controls="sidebar"
+            title={collapsed ? "Mostrar menú" : undefined}
+          >
+            <NavIcon name={collapsed ? "expand" : "collapse"} />
+            <span className="nav-label">{collapsed ? "Mostrar menú" : "Ocultar menú"}</span>
           </button>
         </div>
       </aside>

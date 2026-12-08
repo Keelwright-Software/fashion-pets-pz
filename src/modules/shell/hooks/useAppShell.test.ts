@@ -2,7 +2,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { usePathname, useRouter } from "next/navigation";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { useAppShell } from "./useAppShell";
+import { COLLAPSED_KEY, useAppShell } from "./useAppShell";
 
 vi.mock("next/navigation", () => ({
   usePathname: vi.fn(),
@@ -78,6 +78,23 @@ describe("useAppShell", () => {
     expect(result.current.navOpen).toBe(true);
     act(() => result.current.closeNav());
     expect(result.current.navOpen).toBe(false);
+  });
+
+  it("collapses the desktop sidebar and remembers it across visits", async () => {
+    window.localStorage.removeItem(COLLAPSED_KEY);
+    vi.mocked(usePathname).mockReturnValue("/agenda");
+    const first = renderHook(() => useAppShell());
+    await waitFor(() => expect(first.result.current.checkingSession).toBe(false));
+
+    expect(first.result.current.collapsed).toBe(false);
+    act(() => first.result.current.toggleCollapsed());
+    expect(first.result.current.collapsed).toBe(true);
+    first.unmount();
+
+    const second = renderHook(() => useAppShell());
+    expect(second.result.current.collapsed).toBe(true);
+    act(() => second.result.current.toggleCollapsed());
+    expect(window.localStorage.getItem(COLLAPSED_KEY)).toBe("0");
   });
 
   it("signs out of Supabase and navigates to /login on logout", async () => {

@@ -34,10 +34,23 @@ export const NAV_GROUPS: { label: string; links: NavLink[] }[] = [
 ];
 export const CONFIG_LINK: NavLink = { href: "/config", label: "Configuración", icon: "config" };
 
+// Recordamos si el menú de escritorio quedó oculto, entre visitas.
+export const COLLAPSED_KEY = "fp.sidebar-collapsed";
+
+function readCollapsed() {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.localStorage.getItem(COLLAPSED_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
 export function useAppShell() {
   const pathname = usePathname();
   const router = useRouter();
   const [navOpen, setNavOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(readCollapsed);
   const [checkingSession, setCheckingSession] = useState(true);
   const [loggingOut, setLoggingOut] = useState(false);
 
@@ -80,11 +93,33 @@ export function useAppShell() {
     setNavOpen((v) => !v);
   }
 
+  function toggleCollapsed() {
+    setCollapsed((v) => {
+      const next = !v;
+      try {
+        window.localStorage.setItem(COLLAPSED_KEY, next ? "1" : "0");
+      } catch {
+        // Sin almacenamiento (modo privado): el estado vale solo para esta visita.
+      }
+      return next;
+    });
+  }
+
   async function logout() {
     setLoggingOut(true);
     await supabase.auth.signOut();
     router.push("/login");
   }
 
-  return { navOpen, checkingSession, loggingOut, isActive, closeNav, toggleNav, logout };
+  return {
+    navOpen,
+    collapsed,
+    checkingSession,
+    loggingOut,
+    isActive,
+    closeNav,
+    toggleNav,
+    toggleCollapsed,
+    logout,
+  };
 }

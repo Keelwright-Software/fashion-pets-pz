@@ -3,7 +3,16 @@ import type { ReactNode } from "react";
 // Íconos del menú lateral: trazo de 1.75 en una caja de 24, el mismo
 // lenguaje que MenuIcon/HourglassIcon/CarIcon. Toman el color del texto.
 export type NavIconName =
-  "agenda" | "month" | "waiting" | "pickups" | "owners" | "pairs" | "config" | "logout";
+  | "agenda"
+  | "month"
+  | "waiting"
+  | "pickups"
+  | "owners"
+  | "pairs"
+  | "config"
+  | "logout"
+  | "collapse"
+  | "expand";
 
 const PATHS: Record<NavIconName, ReactNode> = {
   agenda: (
@@ -47,6 +56,19 @@ const PATHS: Record<NavIconName, ReactNode> = {
     </>
   ),
   logout: <path d="M14 4.5h3.5a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H14M10 16l-4-4 4-4M6 12h10" />,
+  // Panel con su columna lateral; la flecha dice hacia dónde va el menú.
+  collapse: (
+    <>
+      <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
+      <path d="M9.5 4.5v15M15.5 10l-2 2 2 2" />
+    </>
+  ),
+  expand: (
+    <>
+      <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
+      <path d="M9.5 4.5v15M13.5 10l2 2-2 2" />
+    </>
+  ),
 };
 
 export function NavIcon({ name, size = 18 }: { name: NavIconName; size?: number }) {

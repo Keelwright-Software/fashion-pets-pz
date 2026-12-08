@@ -322,6 +322,34 @@ input[type="radio"] {
   display: none;
 }
 
+/* Menú oculto (solo escritorio): queda la columna de íconos de 64. Los
+   textos salen de la vista pero siguen siendo el nombre accesible. */
+@media (min-width: 901px) {
+  .app-shell.is-collapsed {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+  .is-collapsed .sidebar {
+    padding-inline: var(--space-3);
+  }
+  .is-collapsed .sidebar-brand {
+    justify-content: center;
+    padding: 0;
+  }
+  .is-collapsed .nav-link {
+    justify-content: center;
+    padding: 0;
+  }
+  .is-collapsed .nav-label,
+  .is-collapsed .sidebar-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 /* ===================== BUTTONS ===================== */
 .btn {
   display: inline-flex;
@@ -1802,6 +1830,10 @@ button.data-row {
   }
   .sidebar.is-open {
     transform: translateX(0);
+  }
+  /* En el panel móvil el menú siempre va completo. */
+  .sidebar-collapse {
+    display: none;
   }
   .sidebar .nav-link {
     min-height: 44px;
