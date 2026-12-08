@@ -8,6 +8,7 @@ import { WalkingDogLoader } from "@/modules/shared/components/WalkingDogLoader";
 import type { ExclusionReason, PickupItem } from "@/modules/shared/lib/pickups-api";
 
 import { usePickupsView } from "./hooks/usePickupsView";
+import { DatePicker } from "@/modules/shared/components/DatePicker";
 
 const EXCLUSION_LABEL: Record<ExclusionReason, string> = {
   location_missing: "Excluida — sin ubicación",
@@ -36,12 +37,7 @@ export function PickupsView() {
         <h1 className="text-h1">Pickups del día</h1>
         <div className="field field-inline">
           <label htmlFor="pickup-date">Fecha</label>
-          <input
-            type="date"
-            id="pickup-date"
-            value={v.date}
-            onChange={(e) => v.changeDate(e.target.value)}
-          />
+          <DatePicker id="pickup-date" value={v.date} onChange={v.changeDate} />
         </div>
       </div>
 

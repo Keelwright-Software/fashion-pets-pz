@@ -2,7 +2,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { usePathname, useRouter } from "next/navigation";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { useAppShell } from "./useAppShell";
+import { COLLAPSED_KEY, useAppShell, userInitial } from "./useAppShell";
 
 vi.mock("next/navigation", () => ({
   usePathname: vi.fn(),
@@ -24,7 +24,9 @@ beforeEach(() => {
   replace.mockClear();
   signOut.mockClear();
   signOut.mockResolvedValue(undefined);
-  getSession.mockResolvedValue({ data: { session: { access_token: "token" } } });
+  getSession.mockResolvedValue({
+    data: { session: { access_token: "token", user: { email: "ana@fashionpets.cr" } } },
+  });
   vi.mocked(useRouter).mockReturnValue({
     push,
     replace,
@@ -78,6 +80,58 @@ describe("useAppShell", () => {
     expect(result.current.navOpen).toBe(true);
     act(() => result.current.closeNav());
     expect(result.current.navOpen).toBe(false);
+  });
+
+  it("collapses the desktop sidebar and remembers it across visits", async () => {
+    // Algunas versiones de Node tapan el localStorage de jsdom con uno vacío:
+    // el test trae el suyo, en memoria.
+    const store = new Map<string, string>();
+    Object.defineProperty(window, "localStorage", {
+      configurable: true,
+      value: {
+        getItem: (k: string) => store.get(k) ?? null,
+        setItem: (k: string, v: string) => store.set(k, v),
+        removeItem: (k: string) => store.delete(k),
+      },
+    });
+    vi.mocked(usePathname).mockReturnValue("/agenda");
+    const first = renderHook(() => useAppShell());
+    await waitFor(() => expect(first.result.current.checkingSession).toBe(false));
+
+    expect(first.result.current.collapsed).toBe(false);
+    act(() => first.result.current.toggleCollapsed());
+    expect(first.result.current.collapsed).toBe(true);
+    first.unmount();
+
+    const second = renderHook(() => useAppShell());
+    expect(second.result.current.collapsed).toBe(true);
+    act(() => second.result.current.toggleCollapsed());
+    expect(window.localStorage.getItem(COLLAPSED_KEY)).toBe("0");
+  });
+
+  it("names the signed-in user by the part of the email before the @ when there is no name", async () => {
+    vi.mocked(usePathname).mockReturnValue("/agenda");
+    const { result } = renderHook(() => useAppShell());
+    await waitFor(() => expect(result.current.checkingSession).toBe(false));
+
+    expect(result.current.user).toEqual({ name: "ana", email: "ana@fashionpets.cr" });
+    expect(userInitial(result.current.user!)).toBe("A");
+  });
+
+  it("prefers the name from the account metadata", async () => {
+    getSession.mockResolvedValue({
+      data: {
+        session: {
+          user: { email: "ana@fashionpets.cr", user_metadata: { full_name: " Laura Soto " } },
+        },
+      },
+    });
+    vi.mocked(usePathname).mockReturnValue("/agenda");
+    const { result } = renderHook(() => useAppShell());
+    await waitFor(() => expect(result.current.checkingSession).toBe(false));
+
+    expect(result.current.user).toEqual({ name: "Laura Soto", email: "ana@fashionpets.cr" });
+    expect(userInitial(result.current.user!)).toBe("L");
   });
 
   it("signs out of Supabase and navigates to /login on logout", async () => {

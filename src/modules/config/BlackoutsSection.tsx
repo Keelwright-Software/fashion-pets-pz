@@ -8,6 +8,7 @@ import type { BlackoutPeriod } from "@/modules/shared/types";
 
 import { useBlackouts } from "./hooks/useBlackouts";
 import { CalendarRefreshWarning } from "./ShopConfigSaveModals";
+import { FormDatePicker } from "@/modules/shared/components/FormDatePicker";
 
 function rangeLabel(p: Pick<BlackoutPeriod, "startDate" | "endDate">): string {
   return p.startDate === p.endDate
@@ -57,12 +58,12 @@ export function BlackoutsSection() {
       <form className="field-row" onSubmit={b.handleSubmit} noValidate>
         <div className={`field ${b.errors.startDate ? "has-error" : ""}`}>
           <label htmlFor="bf-start">Desde</label>
-          <input type="date" id="bf-start" {...b.register("startDate")} />
+          <FormDatePicker control={b.control} name="startDate" id="bf-start" />
           <span className="error-msg">{b.errors.startDate?.message}</span>
         </div>
         <div className={`field ${b.errors.endDate ? "has-error" : ""}`}>
           <label htmlFor="bf-end">Hasta</label>
-          <input type="date" id="bf-end" {...b.register("endDate")} />
+          <FormDatePicker control={b.control} name="endDate" id="bf-end" />
           <span className="error-msg">{b.errors.endDate?.message}</span>
         </div>
         <div className={`field ${b.errors.label ? "has-error" : ""}`}>

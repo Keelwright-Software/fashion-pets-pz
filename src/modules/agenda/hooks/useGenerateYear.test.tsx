@@ -34,7 +34,7 @@ const PREVIEW = {
   targetYear: 2027,
   appointmentsToCreate: 12,
   pets: [{ petId: "rex", petName: "Rex", count: 12 }],
-  waitlist: [],
+  unplaced: [],
   skipped: [{ petId: "luna", petName: "Luna", reason: "Sin historial" }],
   lastScheduledAt: null,
 };
@@ -42,7 +42,7 @@ const REPORT = {
   targetYear: 2027,
   created: 12,
   pets: PREVIEW.pets,
-  waitlist: [],
+  unplaced: [],
   skipped: PREVIEW.skipped,
   failed: [],
 };
