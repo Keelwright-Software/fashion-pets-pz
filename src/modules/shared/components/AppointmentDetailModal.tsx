@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import {
@@ -50,16 +51,31 @@ export function AppointmentDetailModal({
     closedDayWarning,
     whatsApp,
     goToOwner,
+    goesWith,
+    companionAppts,
+    companionApptNames,
   } = useAppointmentDetailModal(appointmentId, onClose);
 
+  // Cancelar a la pareja es opt-in (a diferencia de mover): cancelar es
+  // destructivo y los dueños pueden ser distintos.
+  const [cancelCompanions, setCancelCompanions] = useState(false);
+
   const cancelMutation = useMutation({
-    mutationFn: () => appointmentsApi.cancel(appointmentId),
+    mutationFn: async () => {
+      const cancelled = [await appointmentsApi.cancel(appointmentId)];
+      if (cancelCompanions) {
+        for (const c of companionAppts) cancelled.push(await appointmentsApi.cancel(c.id));
+      }
+      return cancelled;
+    },
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["appointments"] });
       // HU-5.2: el lugar que deja libre se ofrece a la lista de espera.
       if (appt) announceVacatedSlot(appt);
+      if (cancelCompanions) companionAppts.forEach(announceVacatedSlot);
       onClose();
     },
+    // Si falla la de la pareja, la principal ya quedó cancelada: el refetch lo muestra.
+    onSettled: () => void queryClient.invalidateQueries({ queryKey: ["appointments"] }),
   });
 
   if (loading) {
@@ -125,6 +141,7 @@ export function AppointmentDetailModal({
         {formatDateLong(appt.date)} · {appt.startTime} ({appt.durationMinutes} min)
         {appt.source === "auto_scheduled" ? " · Origen: automática" : null}
       </p>
+      {goesWith ? <p className="text-small">Va junto con {goesWith}.</p> : null}
       {appt.flaggedReason ? <p className="text-small">{appt.flaggedReason}</p> : null}
       {closedDayWarning ? (
         <p className="text-small" role="alert" style={{ color: "var(--color-danger)" }}>
@@ -141,6 +158,18 @@ export function AppointmentDetailModal({
         <p className="text-small" style={{ color: "var(--color-danger)" }}>
           No se pudo cancelar la cita. Probá de nuevo.
         </p>
+      ) : null}
+      {appt.status === "scheduled" && companionAppts.length > 0 ? (
+        <label className="checkbox-field">
+          <input
+            type="checkbox"
+            checked={cancelCompanions}
+            onChange={(e) => setCancelCompanions(e.target.checked)}
+            disabled={cancelMutation.isPending}
+          />
+          Al cancelar, cancelar también {companionAppts.length === 1 ? "la cita" : "las citas"} de{" "}
+          {companionApptNames} de este día
+        </label>
       ) : null}
       <div className="modal-actions">
         {appt.status === "scheduled" ? (

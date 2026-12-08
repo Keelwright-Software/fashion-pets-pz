@@ -55,11 +55,18 @@ vi.mock("../lib/shop-config-api", () => ({
       }),
   },
 }));
+const update = vi.fn();
+const listByRange = vi.fn();
 vi.mock("../lib/appointments-api", () => ({
   appointmentsApi: {
     create: (...args: unknown[]) => create(...args),
-    update: vi.fn(),
+    update: (...args: unknown[]) => update(...args),
+    listByRange: (...args: unknown[]) => listByRange(...args),
   },
+}));
+const listGroups = vi.fn();
+vi.mock("../lib/pet-groups-api", () => ({
+  petGroupsApi: { list: () => listGroups() },
 }));
 const approve = vi.fn();
 vi.mock("../lib/waiting-list-api", () => ({
@@ -84,6 +91,9 @@ async function renderForm(appointment: Appointment | null = null) {
 beforeEach(() => {
   create.mockReset();
   create.mockResolvedValue({ id: "new" });
+  update.mockReset().mockResolvedValue({ id: "a1" });
+  listByRange.mockReset().mockResolvedValue([]);
+  listGroups.mockReset().mockResolvedValue([]);
 });
 afterEach(() => cleanup());
 
@@ -202,5 +212,85 @@ describe("useAppointmentForm — servicio (Épica 8)", () => {
       { date: "2026-12-10", startTime: "09:00", durationMinutes: 90 },
     ]);
     expect(create).not.toHaveBeenCalled();
+  });
+});
+
+describe("useAppointmentForm — mascotas que van juntas", () => {
+  const LUNA_APPT: Appointment = {
+    id: "a1",
+    petId: LUNA.id,
+    date: "2026-12-10",
+    startTime: "09:00",
+    durationMinutes: 60,
+    serviceType: "full_groom",
+    serviceId: null,
+    status: "scheduled",
+    source: "auto_scheduled",
+    flaggedReason: null,
+  };
+  const CHOCO_APPT: Appointment = {
+    ...LUNA_APPT,
+    id: "a2",
+    petId: "pet-choco",
+    startTime: "10:00",
+  };
+  const member = (petId: string, name: string) => ({
+    petId,
+    name,
+    size: "small",
+    ownerId: "o",
+    ownerName: "Dueño",
+    groomingEvery: 1,
+    groomingUnit: "month",
+    avgServiceDurationMinutes: 60,
+  });
+
+  async function moveLunaTo(date: string, startTime: string) {
+    const hook = await renderForm(LUNA_APPT);
+    await waitFor(() => expect(listByRange).toHaveBeenCalled());
+    act(() => {
+      hook.result.current.register("date").onChange({ target: { value: date, name: "date" } });
+      hook.result.current
+        .register("startTime")
+        .onChange({ target: { value: startTime, name: "startTime" } });
+    });
+    await waitFor(() => expect(hook.result.current.companionNames).toBe("Choco"));
+    return hook;
+  }
+
+  beforeEach(() => {
+    listGroups.mockResolvedValue([
+      { id: "g1", members: [member(LUNA.id, "Luna"), member("pet-choco", "Choco")] },
+    ]);
+    listByRange.mockResolvedValue([LUNA_APPT, CHOCO_APPT]);
+  });
+
+  it("offers to move the partner too and keeps it right after", async () => {
+    const { result } = await moveLunaTo("2026-12-11", "13:00");
+    await act(async () => {
+      await result.current.handleSubmit({ preventDefault: vi.fn() } as unknown as React.FormEvent);
+    });
+    await waitFor(() => expect(update).toHaveBeenCalledTimes(2));
+    expect(update.mock.calls[1]).toEqual(["a2", { date: "2026-12-11", startTime: "14:00" }]);
+  });
+
+  it("moves only this one when the box is unchecked", async () => {
+    const { result } = await moveLunaTo("2026-12-11", "13:00");
+    act(() => result.current.setMoveCompanions(false));
+    await act(async () => {
+      await result.current.handleSubmit({ preventDefault: vi.fn() } as unknown as React.FormEvent);
+    });
+    await waitFor(() => expect(update).toHaveBeenCalledTimes(1));
+  });
+
+  it("says which one did not move when the partner is rejected", async () => {
+    update.mockResolvedValueOnce({ id: "a1" }).mockRejectedValueOnce(new Error("lleno"));
+    const { result } = await moveLunaTo("2026-12-11", "13:00");
+    await act(async () => {
+      await result.current.handleSubmit({ preventDefault: vi.fn() } as unknown as React.FormEvent);
+    });
+    await waitFor(() =>
+      expect(result.current.error).toMatch(/Se movió la cita de Luna, pero no la de Choco/),
+    );
   });
 });
