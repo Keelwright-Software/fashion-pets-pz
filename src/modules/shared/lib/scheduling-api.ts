@@ -9,7 +9,8 @@ export interface SchedulingPetNote {
   reason: string;
 }
 
-export interface SchedulingWaitlistNote extends SchedulingPetNote {
+/** Un ciclo que no encontró ningún día posible hasta fin de año. No se escribe en ningún lado. */
+export interface SchedulingUnplacedNote extends SchedulingPetNote {
   dueDate: string;
 }
 
@@ -23,7 +24,7 @@ export interface SchedulingPreview {
   targetYear: number;
   appointmentsToCreate: number;
   pets: SchedulingPetCount[];
-  waitlist: SchedulingWaitlistNote[];
+  unplaced: SchedulingUnplacedNote[];
   skipped: SchedulingPetNote[];
   /** Cuándo se crearon por última vez citas automáticas para ese año (ISO), o null. */
   lastScheduledAt: string | null;
@@ -33,7 +34,7 @@ export interface SchedulingReport {
   targetYear: number;
   created: number;
   pets: SchedulingPetCount[];
-  waitlist: SchedulingWaitlistNote[];
+  unplaced: SchedulingUnplacedNote[];
   skipped: SchedulingPetNote[];
   failed: SchedulingPetNote[];
 }
