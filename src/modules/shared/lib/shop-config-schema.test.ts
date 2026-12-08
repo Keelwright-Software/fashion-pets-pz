@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { blackoutFormSchema, capacityFormSchema, hoursFormSchema } from "./shop-config-schema";
 
 function capacityError(maxFullGroomPerDay: string) {
-  const result = capacityFormSchema.safeParse({ maxFullGroomPerDay });
+  const result = capacityFormSchema.safeParse({ maxFullGroomPerDay, services: {} });
   return result.success ? null : result.error.issues[0].message;
 }
 
@@ -13,7 +13,16 @@ describe("capacityFormSchema (HU-4.2 @validation)", () => {
   });
 
   it("no longer has a general cap (the day's total is the sum of the service caps)", () => {
-    expect(Object.keys(capacityFormSchema.shape)).toEqual(["maxFullGroomPerDay"]);
+    expect(Object.keys(capacityFormSchema.shape)).toEqual(["maxFullGroomPerDay", "services"]);
+  });
+
+  it("validates each service cap too", () => {
+    const result = capacityFormSchema.safeParse({
+      maxFullGroomPerDay: "7",
+      services: { "svc-1": "1", "svc-2": "0" },
+    });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]?.path).toEqual(["services", "svc-2"]);
   });
 
   it.each([

@@ -59,9 +59,7 @@ describe("useShopConfigSave", () => {
 
     await act(() => result.current.submit({ maxFullGroomPerDay: 10 }));
 
-    await waitFor(() =>
-      expect(update).toHaveBeenCalledWith({ maxFullGroomPerDay: 10 }, expect.anything()),
-    );
+    await waitFor(() => expect(update).toHaveBeenCalledWith({ maxFullGroomPerDay: 10 }));
     await waitFor(() => expect(result.current.saved).toBe(true));
   });
 
