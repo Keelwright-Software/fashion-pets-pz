@@ -58,9 +58,11 @@ export function ServicesSection() {
                 <strong>{svc.name}</strong>
                 {!svc.active ? <span className="badge badge-incomplete"> Desactivado</span> : null}
                 <br />
-                <span className="text-small">{durationsLabel(svc)}</span>
-                <br />
-                <span className="text-small">{capacityLabel(svc)}</span>
+                <span className="text-small">
+                  {durationsLabel(svc)}
+                  <br />
+                  {capacityLabel(svc)}
+                </span>
               </span>
               <span>
                 <button className="btn btn-text btn-sm" onClick={() => s.openEdit(svc)}>
