@@ -28,6 +28,7 @@ import type { Appointment, Pet } from "@/modules/shared/types";
 
 import { OwnerForm } from "./OwnerForm";
 import { PetForm } from "./PetForm";
+import { useDeleteOwner } from "./hooks/useDeleteOwner";
 import { useDeletePet } from "./hooks/useDeletePet";
 import { useOwnerDetail } from "./hooks/useOwnerDetail";
 
@@ -50,6 +51,7 @@ export function OwnerDetail({ ownerId }: { ownerId: string }) {
   const [petModal, setPetModal] = useState<"new" | Pet | null>(null);
   const [editingAppointment, setEditingAppointment] = useState<Appointment | null>(null);
   const deletePet = useDeletePet();
+  const deleteOwner = useDeleteOwner(ownerId);
 
   if (loading) {
     return (
@@ -102,9 +104,14 @@ export function OwnerDetail({ ownerId }: { ownerId: string }) {
         <div className="card">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <h2 className="text-h2">{owner.name}</h2>
-            <button className="btn btn-text btn-sm" onClick={() => setEditingOwner(true)}>
-              Editar
-            </button>
+            <div style={{ display: "flex", gap: 4 }}>
+              <button className="btn btn-text btn-sm" onClick={() => setEditingOwner(true)}>
+                Editar
+              </button>
+              <button className="btn btn-text btn-sm pet-card-delete" onClick={deleteOwner.ask}>
+                Eliminar
+              </button>
+            </div>
           </div>
           <p className="text-small">{owner.phone}</p>
           <p className="text-small">
@@ -243,6 +250,35 @@ export function OwnerDetail({ ownerId }: { ownerId: string }) {
       {editingOwner && (
         <OwnerForm owner={owner} existingOwners={[]} onClose={() => setEditingOwner(false)} />
       )}
+      {deleteOwner.asking ? (
+        <Modal onClose={deleteOwner.cancel} blocking={deleteOwner.deleting}>
+          <ModalHeader title={`¿Eliminar a ${owner.name}?`} />
+          <p className="modal-body-text">{deleteOwnerConsequences(pets)} No se puede deshacer.</p>
+          <div className="modal-actions">
+            <button
+              className="btn btn-ghost"
+              onClick={deleteOwner.cancel}
+              disabled={deleteOwner.deleting}
+            >
+              Cancelar
+            </button>
+            <button
+              className={`btn btn-destructive ${deleteOwner.deleting ? "btn-loading" : ""}`}
+              onClick={deleteOwner.confirm}
+              disabled={deleteOwner.deleting}
+            >
+              {deleteOwner.deleting ? <PawPrintsSpinner /> : "Eliminar"}
+            </button>
+          </div>
+        </Modal>
+      ) : null}
+      {deleteOwner.error ? (
+        <ErrorModal
+          title="No se pudo eliminar"
+          message={deleteOwner.error}
+          onClose={deleteOwner.clearError}
+        />
+      ) : null}
       {deletePet.pending ? (
         <Modal onClose={deletePet.cancel} blocking={deletePet.deleting}>
           <ModalHeader title={`¿Eliminar a ${deletePet.pending.name}?`} />
@@ -286,4 +322,19 @@ export function OwnerDetail({ ownerId }: { ownerId: string }) {
       )}
     </section>
   );
+}
+
+// Lo que se va con el dueño: sus mascotas y, con ellas, sus citas y su lugar
+// en la lista de espera.
+function deleteOwnerConsequences(pets: Pet[]): string {
+  if (pets.length === 0) return "No tiene mascotas.";
+  const names = pets.map((p) => p.name).join(", ");
+  const appointments = pets.reduce((sum, p) => sum + (p.appointmentCount ?? 0), 0);
+  const petsText =
+    pets.length === 1
+      ? `También se borra su mascota (${names})`
+      : `También se borran sus ${pets.length} mascotas (${names})`;
+  const apptText =
+    appointments === 0 ? "" : appointments === 1 ? ", 1 cita" : `, ${appointments} citas`;
+  return `${petsText}${apptText} y su lugar en la lista de espera.`;
 }
