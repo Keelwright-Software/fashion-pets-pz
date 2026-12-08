@@ -44,6 +44,10 @@ export function AppointmentForm({
     hoursError,
     closedDayError,
     dayDeviationWarning,
+    companionNames,
+    companionCount,
+    moveCompanions,
+    setMoveCompanions,
     submitting,
     error,
     clearError,
@@ -137,6 +141,19 @@ export function AppointmentForm({
               <span className="error-msg">{errors.durationMinutes?.message}</span>
             </div>
           </div>
+
+          {companionNames ? (
+            <label className="checkbox-field">
+              <input
+                type="checkbox"
+                checked={moveCompanions}
+                onChange={(e) => setMoveCompanions(e.target.checked)}
+                disabled={submitting}
+              />
+              Mover también {companionCount === 1 ? "la cita" : "las citas"} de {companionNames}{" "}
+              (van juntas), a continuación
+            </label>
+          ) : null}
 
           <div className="modal-actions">
             <button type="button" className="btn btn-ghost" onClick={onClose}>

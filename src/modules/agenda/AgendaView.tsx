@@ -11,7 +11,14 @@ import { PawPrintsSpinner } from "@/modules/shared/components/PawPrintsSpinner";
 import { WalkingDogLoader } from "@/modules/shared/components/WalkingDogLoader";
 import { WarningIcon } from "@/modules/shared/components/WarningIcon";
 import { formatDateLong, toISODate } from "@/modules/shared/lib/date-utils";
+import { usePetGroups } from "@/modules/shared/hooks/usePetGroups";
 import { useRescheduleAppointment } from "@/modules/shared/hooks/useRescheduleAppointment";
+import {
+  companionAppointments,
+  joinNames,
+  memberName,
+  shiftedStart,
+} from "@/modules/shared/lib/pet-groups";
 import type { Appointment } from "@/modules/shared/types";
 
 import { GenerateYearModal } from "./GenerateYearModal";
@@ -82,6 +89,16 @@ export function AgendaView() {
   // en el que "esto ya se guardó" queda inequívoco.
   const [pendingMove, setPendingMove] = useState<PendingMove | null>(null);
 
+  // Mascotas que van juntas: al mover una, se ofrece mover también las citas
+  // de su grupo de ese mismo día (marcado por defecto), a la misma distancia.
+  const { byPetId } = usePetGroups();
+  const [moveCompanions, setMoveCompanions] = useState(true);
+  const movingAppt = pendingMove
+    ? appointments.find((a) => a.id === pendingMove.appointmentId)
+    : undefined;
+  const companions = movingAppt ? companionAppointments(movingAppt, byPetId, appointments) : [];
+  const companionNames = joinNames(companions.map((c) => memberName(c.petId, byPetId)));
+
   let grid: ReactNode;
   if (loading) {
     grid = <WalkingDogLoader />;
@@ -132,7 +149,10 @@ export function AgendaView() {
           openWeekdays={shopConfig?.openWeekdays ?? DEFAULT_OPEN_WEEKDAYS}
           onOpenAppointment={openAppointment}
           pendingMove={pendingMove}
-          onDropPending={setPendingMove}
+          onDropPending={(move) => {
+            setMoveCompanions(true);
+            setPendingMove(move);
+          }}
           onDrillDown={(d) => gotoDay(toISODate(d))}
         />
       </>
@@ -232,6 +252,18 @@ export function AgendaView() {
             ¿Mover la cita de <strong>{pendingMove.petName}</strong> a{" "}
             {formatDateLong(pendingMove.date)} a las {pendingMove.startTime}?
           </p>
+          {companions.length > 0 ? (
+            <label className="checkbox-field">
+              <input
+                type="checkbox"
+                checked={moveCompanions}
+                onChange={(e) => setMoveCompanions(e.target.checked)}
+                disabled={rescheduling}
+              />
+              Mover también {companions.length === 1 ? "la cita" : "las citas"} de {companionNames}{" "}
+              (van juntas), a continuación
+            </label>
+          ) : null}
           <div className="modal-actions">
             <button
               className="btn btn-ghost"
@@ -249,11 +281,27 @@ export function AgendaView() {
                 // onSettled, se limpia pendingMove. Si el backend rechaza el
                 // move, useRescheduleAppointment ya revirtió el cache y
                 // rescheduleError muestra el ErrorModal de abajo.
-                reschedule(
-                  pendingMove.appointmentId,
-                  { date: pendingMove.date, startTime: pendingMove.startTime },
-                  { onSettled: () => setPendingMove(null) },
-                );
+                const main = {
+                  id: pendingMove.appointmentId,
+                  input: { date: pendingMove.date, startTime: pendingMove.startTime },
+                  petName: pendingMove.petName,
+                };
+                const others =
+                  moveCompanions && movingAppt
+                    ? companions.map((c) => ({
+                        id: c.id,
+                        input: {
+                          date: pendingMove.date,
+                          startTime: shiftedStart(
+                            c.startTime,
+                            movingAppt.startTime,
+                            pendingMove.startTime,
+                          ),
+                        },
+                        petName: memberName(c.petId, byPetId),
+                      }))
+                    : [];
+                reschedule([main, ...others], { onSettled: () => setPendingMove(null) });
               }}
             >
               {rescheduling ? <PawPrintsSpinner /> : "Confirmar"}

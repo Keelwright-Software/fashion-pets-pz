@@ -47,6 +47,8 @@ export interface Pet {
   lat: number | null;
   lng: number | null;
   avgServiceDuration: number | null;
+  // Solo en las listas generales (GET /pets con q o paginada): para distinguir nombres repetidos.
+  ownerName?: string | null;
   // Solo vienen en la ficha del dueño (GET /pets?ownerId=…): resumen de citas.
   lastAppointmentDate?: string | null;
   appointmentCount?: number;
