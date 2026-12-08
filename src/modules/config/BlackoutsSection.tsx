@@ -70,7 +70,7 @@ export function BlackoutsSection() {
           <input id="bf-label" placeholder="Ej: Vacaciones de verano" {...b.register("label")} />
           <span className="error-msg">{b.errors.label?.message}</span>
         </div>
-        <div className="field" style={{ justifyContent: "flex-end", flexDirection: "row", gap: 8 }}>
+        <div className="form-actions">
           {b.editingId && (
             <button type="button" className="btn btn-ghost" onClick={b.cancelEdit}>
               Cancelar
@@ -172,7 +172,7 @@ function BlackoutStepModal({ b }: { b: ReturnType<typeof useBlackouts> }) {
           ))}
         </ul>
         <p className="modal-body-text">¿Qué hacemos con ellas?</p>
-        <div className="modal-actions" style={{ flexWrap: "wrap" }}>
+        <div className="modal-actions">
           <button className="btn btn-ghost" onClick={b.closeStep} disabled={b.saving}>
             Volver
           </button>

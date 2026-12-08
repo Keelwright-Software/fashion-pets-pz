@@ -24,7 +24,7 @@ export function ServicesSection() {
 
   return (
     <div className="config-section card">
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+      <div className="section-head">
         <h2 className="text-h2">Servicios</h2>
         <button className="btn btn-primary btn-sm" onClick={s.openNew}>
           + Agregar servicio

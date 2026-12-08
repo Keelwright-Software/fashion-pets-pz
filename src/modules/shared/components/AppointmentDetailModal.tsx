@@ -113,7 +113,7 @@ export function AppointmentDetailModal({
   return (
     <Modal onClose={onClose}>
       <ModalHeader title="Detalle de cita" onClose={onClose} />
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
+      <div className="badge-row mb-3">
         <StatusBadge status={appt.status} />
         <ServiceBadge name={serviceName} />
         <SizeBadge size={pet.size} />
@@ -144,20 +144,18 @@ export function AppointmentDetailModal({
       {goesWith ? <p className="text-small">Va junto con {goesWith}.</p> : null}
       {appt.flaggedReason ? <p className="text-small">{appt.flaggedReason}</p> : null}
       {closedDayWarning ? (
-        <p className="text-small" role="alert" style={{ color: "var(--color-danger)" }}>
+        <p className="text-small text-danger" role="alert">
           {closedDayWarning}
         </p>
       ) : null}
       {pet.needsPickup ? (
-        <p className="text-small" style={{ display: "flex", alignItems: "center", gap: "4px" }}>
+        <p className="text-small text-with-icon">
           <MapPinIcon size={14} /> {loc?.address || "Ubicación faltante"}
         </p>
       ) : null}
       <WhatsAppButton result={whatsApp} label="Enviar por WhatsApp" />
       {cancelMutation.isError ? (
-        <p className="text-small" style={{ color: "var(--color-danger)" }}>
-          No se pudo cancelar la cita. Probá de nuevo.
-        </p>
+        <p className="text-small text-danger">No se pudo cancelar la cita. Probá de nuevo.</p>
       ) : null}
       {appt.status === "scheduled" && companionAppts.length > 0 ? (
         <label className="checkbox-field">

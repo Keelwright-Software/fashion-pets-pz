@@ -109,7 +109,7 @@ export function AgendaView() {
           <WarningIcon size={32} />
         </span>
         No se pudieron cargar las citas.
-        <div style={{ marginTop: 8 }}>
+        <div className="mt-2">
           <button className="btn btn-secondary btn-sm" onClick={refetch}>
             Reintentar
           </button>
@@ -135,7 +135,7 @@ export function AgendaView() {
     grid = (
       <>
         {appointments.length === 0 ? (
-          <div className="empty-state" style={{ padding: "var(--space-3)" }}>
+          <div className="empty-state empty-state-compact">
             No hay citas{" "}
             {view === "day" ? "este día" : view === "week" ? "esta semana" : "este mes"}.
           </div>
@@ -163,7 +163,7 @@ export function AgendaView() {
     <section className="screen" data-screen="agenda">
       <div className="screen-header">
         <h1 className="text-h1">Agenda</h1>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <div className="inline-actions">
           {/* El año real lo decide el servidor (zona de Costa Rica); esto es solo la etiqueta. */}
           <button className="btn btn-secondary" onClick={generateYear.start}>
             Programar agenda {new Date().getFullYear() + 1}

@@ -1,13 +1,18 @@
-/* Puerto de docs/prototype/styles.css (design tokens de ui-spec.md §2).
-   Ajustes marcados "[Next]" son los únicos cambios respecto al original —
-   necesarios porque algunos <button> del prototipo estático pasaron a ser
-   <a>/<Link> acá (nav, filas de tabla) y no heredan los mismos defaults. */
+/* Sistema de diseño de la app — nació como puerto de docs/prototype/styles.css
+   (tokens de ui-spec.md §2) y se pulió el 2026-12-08
+   (ver .planning/LOG.md). La regla de esa pasada: el cromo (barra, botones,
+   tarjetas, paneles) queda quieto en neutros cálidos y el color fuerte vive en
+   el calendario — tiles de citas y mapa de calor del Año. El sello es la
+   huella plana (PawMark): logo y "hoy" del calendario, en ningún otro lado. */
 
 /* ===================== DESIGN TOKENS ===================== */
 :root {
+  /* Terracota: acción principal, selección y "hoy". */
   --color-primary: #d9713c;
   --color-primary-dark: #b65c2c;
   --color-primary-hover: #9c4a1f;
+  --color-primary-tint: rgba(217, 113, 60, 0.08);
+  /* Salvia: servicio rápido y estados "ok" (completada, pickup). */
   --color-secondary: #6e8f76;
   --color-secondary-dark: #58735f;
   --color-secondary-hover: #465e4d;
@@ -16,21 +21,25 @@
   --color-accent-text: #8a6218;
   --color-danger: #b8402f;
   --color-danger-dark: #96311f;
+
+  /* Rampa neutra cálida, casi gris: página, superficie, escalón, hairline. */
   --color-neutral-900: #2b2622;
-  --color-neutral-50: #faf5ef;
-  --color-border: #e4dcd1;
-  --color-text-secondary: #756c61;
+  --color-neutral-50: #f8f6f2;
   --color-surface: #ffffff;
+  --color-raised: #f2eee8;
+  --color-border: #e6e0d8;
+  --color-border-strong: #d6cec3;
+  --color-text-secondary: #6b6258;
 
   --font-display: var(--font-poppins), "Poppins", sans-serif;
   --font-body: var(--font-inter), "Inter", sans-serif;
 
   --text-h1: 1.75rem;
-  --text-h2: 1.375rem;
-  --text-h3: 1.125rem;
+  --text-h2: 1.25rem;
+  --text-h3: 1rem;
   --text-body: 0.9375rem;
   --text-small: 0.8125rem;
-  --text-micro: 0.6875rem;
+  --text-micro: 0.75rem;
 
   --space-1: 4px;
   --space-2: 8px;
@@ -41,14 +50,22 @@
   --space-7: 48px;
   --space-8: 64px;
 
+  --radius-xs: 4px;
   --radius-sm: 6px;
   --radius-md: 10px;
-  --radius-lg: 16px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
   --radius-full: 999px;
 
-  --shadow-sm: 0 1px 2px rgba(43, 38, 34, 0.06);
-  --shadow-md: 0 4px 12px rgba(43, 38, 34, 0.12);
-  --shadow-lg: 0 12px 32px rgba(43, 38, 34, 0.18);
+  --shadow-sm: 0 1px 2px rgba(43, 38, 34, 0.05);
+  --shadow-md: 0 8px 24px rgba(43, 38, 34, 0.08);
+  --shadow-lg: 0 16px 40px rgba(43, 38, 34, 0.16);
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur-menu: 200ms;
+
+  --focus-ring: 0 0 0 3px rgba(217, 113, 60, 0.3);
 }
 
 body {
@@ -63,28 +80,37 @@ h1,
 h2,
 h3 {
   font-family: var(--font-display);
+  font-weight: 500;
   margin: 0;
   color: var(--color-neutral-900);
 }
 .text-h1 {
   font-size: var(--text-h1);
-  font-weight: 600;
+  font-weight: 500;
+  line-height: 1.2;
 }
 .text-h2 {
   font-size: var(--text-h2);
-  font-weight: 600;
+  font-weight: 500;
+  line-height: 1.3;
 }
 .text-h3 {
   font-size: var(--text-h3);
-  font-weight: 600;
+  font-weight: 500;
+  line-height: 1.4;
 }
 .text-small {
   font-size: var(--text-small);
+  line-height: 1.5;
   color: var(--color-text-secondary);
 }
 .text-micro {
   font-size: var(--text-micro);
   font-weight: 500;
+}
+strong,
+b {
+  font-weight: 600;
 }
 p {
   margin: 0 0 var(--space-3);
@@ -99,10 +125,81 @@ textarea {
   font-family: var(--font-body);
   font-size: var(--text-body);
 }
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--color-primary-dark);
+}
+
+/* Utilidades chicas — reemplazan los style={{}} sueltos de los componentes. */
+.text-danger {
+  color: var(--color-danger);
+}
+.text-warning {
+  color: var(--color-accent-text);
+}
+.text-center {
+  text-align: center;
+}
+.text-with-icon {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.pre-wrap {
+  white-space: pre-wrap;
+}
+.mt-0 {
+  margin-top: 0;
+}
+.mt-1 {
+  margin-top: var(--space-1);
+}
+.mt-2 {
+  margin-top: var(--space-2);
+}
+.mt-3 {
+  margin-top: var(--space-3);
+}
+.mt-4 {
+  margin-top: var(--space-4);
+}
+.mb-2 {
+  margin-bottom: var(--space-2);
+}
+.mb-3 {
+  margin-bottom: var(--space-3);
+}
+.mb-4 {
+  margin-bottom: var(--space-4);
+}
+.inline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.inline-actions-tight {
+  gap: var(--space-1);
+}
+.inline-actions-loose {
+  gap: var(--space-3);
+}
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
 
 /* ===================== LAYOUT ===================== */
 .screen {
-  padding: var(--space-5);
+  padding: var(--space-6) var(--space-5);
   max-width: 1200px;
   margin: 0 auto;
 }
@@ -122,9 +219,10 @@ textarea {
   display: flex;
   align-items: center;
   gap: var(--space-5);
+  min-height: 56px;
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
-  padding: var(--space-3) var(--space-5);
+  padding: var(--space-2) var(--space-5);
   position: sticky;
   top: 0;
   z-index: 20;
@@ -134,33 +232,48 @@ textarea {
   align-items: center;
   gap: var(--space-2);
   font-family: var(--font-display);
-  font-weight: 600;
-  font-size: var(--text-h3);
+  font-weight: 500;
+  font-size: 1.125rem;
+}
+/* El sello: huella plana en terracota, una sola tinta. */
+.brand-mark {
+  display: inline-flex;
+  color: var(--color-primary-dark);
 }
 .main-nav {
   display: flex;
-  gap: var(--space-2);
+  gap: var(--space-1);
   flex: 1;
 }
 .nav-link {
   display: inline-flex; /* [Next] es <Link>, no <button> */
   align-items: center;
+  min-height: 36px;
   text-decoration: none; /* [Next] */
   background: none;
   border: none;
-  padding: var(--space-2) var(--space-3);
+  padding: 0 var(--space-3);
   border-radius: var(--radius-md);
   color: var(--color-text-secondary);
   font-size: var(--text-body);
   font-weight: 500;
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
 }
 .nav-link:hover {
   background: var(--color-neutral-50);
   color: var(--color-neutral-900);
 }
+/* Activo = escalón de superficie con hairline, sin relleno de color. */
 .nav-link.is-active {
-  background: var(--color-primary-dark);
-  color: #fff;
+  background: var(--color-raised);
+  color: var(--color-neutral-900);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+.nav-link:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 .mobile-nav-toggle {
   display: none;
@@ -172,22 +285,28 @@ textarea {
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
+  min-height: 40px;
   text-decoration: none; /* [Next] algunos .btn son <a> (WhatsApp, mapas) */
-  border: none;
+  border: 1px solid transparent;
   border-radius: var(--radius-md);
-  padding: 10px var(--space-4);
+  padding: 0 var(--space-4);
   font-size: var(--text-body);
-  font-weight: 600;
+  font-weight: 500;
+  line-height: 1.3;
   transition:
-    box-shadow 0.15s,
-    opacity 0.15s;
+    background-color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
+}
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
 }
 .btn:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
-.btn:disabled,
-.btn-disabled {
+.btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
@@ -198,12 +317,16 @@ textarea {
 .btn-primary:hover:not(:disabled) {
   background: var(--color-primary-hover);
 }
+/* Secundario = superficie con hairline. La salvia queda para el calendario
+   y los estados; como relleno de botón competía con la acción principal. */
 .btn-secondary {
-  background: var(--color-secondary-dark);
-  color: #fff;
+  background: var(--color-surface);
+  color: var(--color-neutral-900);
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-sm);
 }
 .btn-secondary:hover:not(:disabled) {
-  background: var(--color-secondary-hover);
+  background: var(--color-raised);
 }
 .btn-destructive {
   background: var(--color-danger);
@@ -215,27 +338,32 @@ textarea {
 .btn-ghost {
   background: transparent;
   color: var(--color-neutral-900);
-  border: 1px solid var(--color-border);
+  border-color: var(--color-border);
 }
 .btn-ghost:hover:not(:disabled) {
-  background: var(--color-neutral-50);
+  background: var(--color-raised);
 }
 .btn-text {
   background: none;
   color: var(--color-primary-dark);
-  padding: var(--space-1) var(--space-2);
+  min-height: 32px;
+  padding: 0 var(--space-2);
 }
 .btn-text:hover:not(:disabled) {
   text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .btn-sm {
-  padding: 6px var(--space-3);
+  min-height: 32px;
+  padding: 0 var(--space-3);
   font-size: var(--text-small);
+  border-radius: var(--radius-md);
 }
 .btn-icon {
-  padding: var(--space-2);
+  padding: 0;
   width: 44px;
   height: 44px;
+  font-size: 1.25rem;
 }
 .btn-block {
   width: 100%;
@@ -254,7 +382,7 @@ textarea {
   height: 240px;
   width: 100%;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   overflow: hidden;
   z-index: 0;
 }
@@ -286,10 +414,21 @@ textarea {
   gap: var(--space-1);
   margin-bottom: var(--space-4);
 }
-.field label {
+.field label,
+.field-group legend {
   font-size: var(--text-small);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--color-neutral-900);
+}
+.field-group {
+  border: 0;
+  padding: 0;
+  margin: 0 0 var(--space-4);
+  min-width: 0;
+}
+.field-group legend {
+  padding: 0;
+  margin-bottom: var(--space-2);
 }
 .field .hint {
   font-size: var(--text-small);
@@ -298,18 +437,22 @@ textarea {
 .field input,
 .field select,
 .field textarea {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  padding: 10px var(--space-3);
+  min-height: 40px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3);
   background: var(--color-surface);
   color: var(--color-neutral-900);
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
 }
 .field input:focus,
 .field select:focus,
 .field textarea:focus {
   outline: none;
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(217, 113, 60, 0.3);
+  box-shadow: var(--focus-ring);
 }
 .field input:disabled,
 .field select:disabled {
@@ -375,7 +518,7 @@ textarea {
   padding: 0;
   margin-bottom: var(--space-1);
   font-size: var(--text-small);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--color-neutral-900);
 }
 .freq-inputs {
@@ -401,8 +544,8 @@ textarea {
 }
 .freq-presets .btn[aria-pressed="true"] {
   border-color: var(--color-primary);
-  background: var(--color-primary-light, var(--color-neutral-50));
-  color: var(--color-primary-dark);
+  background: var(--color-primary-tint);
+  color: var(--color-primary-hover);
 }
 .field-row {
   display: flex;
@@ -426,11 +569,20 @@ textarea {
 .field-inline label {
   white-space: nowrap;
 }
+.checkbox-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
 .checkbox-field {
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  min-height: 32px;
   margin-bottom: var(--space-4);
+}
+.checkbox-row .checkbox-field {
+  margin: 0;
 }
 .checkbox-field input {
   width: 18px;
@@ -440,12 +592,35 @@ textarea {
   font-size: var(--text-body);
   font-weight: 500;
 }
+/* Acciones de un formulario: botón(es) a la derecha, a la altura de los inputs. */
+.form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-left: auto;
+}
+.field-row .form-actions {
+  align-self: flex-end;
+  margin-bottom: var(--space-4);
+}
+.form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+.form-footer-note {
+  margin: 0;
+}
 
 /* ===================== CARD ===================== */
 .card {
   background: var(--color-surface);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius-lg);
   padding: var(--space-5);
   border: 1px solid var(--color-border);
 }
@@ -456,32 +631,40 @@ textarea {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(160deg, var(--color-neutral-50), #f1e4d6);
+  padding: var(--space-4);
+  background: var(--color-neutral-50);
 }
 .login-card {
   width: 100%;
   max-width: 380px;
+  box-shadow: var(--shadow-md);
 }
 .login-brand {
   text-align: center;
   margin-bottom: var(--space-5);
 }
-.login-brand-mark {
-  font-size: 2rem;
+.login-brand .brand-mark {
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  align-items: center;
+  border-radius: var(--radius-xl);
+  background: var(--color-primary-tint);
 }
 .login-title {
   font-size: var(--text-h1);
-  margin: var(--space-2) 0 var(--space-1);
+  font-weight: 500;
+  margin: var(--space-3) 0 var(--space-1);
 }
 .login-subtitle {
   color: var(--color-text-secondary);
   font-size: var(--text-small);
+  margin: 0;
 }
-.login-hint {
-  text-align: center;
-  font-size: var(--text-small);
-  color: var(--color-text-secondary);
-  margin-top: var(--space-3);
+.login-forgot {
+  display: flex;
+  justify-content: flex-end;
+  margin: calc(-1 * var(--space-2)) 0 var(--space-4);
 }
 
 /* ===================== 404 ===================== */
@@ -490,31 +673,33 @@ textarea {
 }
 .not-found-code {
   font-family: var(--font-display);
-  font-size: 3.5rem;
-  font-weight: 700;
+  font-size: 0.875rem;
+  font-weight: 500;
   line-height: 1;
-  color: var(--color-primary);
-  margin-top: var(--space-2);
+  color: var(--color-text-secondary);
+  margin: var(--space-4) 0 0;
+  font-variant-numeric: tabular-nums;
 }
 
 /* ===================== BADGES ===================== */
 .badge {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  border-radius: var(--radius-full);
-  padding: 3px 10px;
-  font-size: var(--text-small);
-  font-weight: 600;
+  gap: var(--space-1);
+  min-height: 24px;
+  border-radius: var(--radius-sm);
+  padding: 2px var(--space-2);
+  font-size: var(--text-micro);
+  font-weight: 500;
+  line-height: 1.4;
   white-space: nowrap;
 }
 .badge-size {
-  background: var(--color-neutral-50);
+  background: var(--color-raised);
   color: var(--color-neutral-900);
-  border: 1px solid var(--color-border);
 }
 .badge-service {
-  background: #efeae3;
+  background: var(--color-raised);
   color: var(--color-neutral-900);
 }
 .badge-status-scheduled {
@@ -535,7 +720,7 @@ textarea {
   color: var(--color-accent-text);
 }
 .badge-aggressive {
-  background: rgba(184, 64, 47, 0.12);
+  background: rgba(184, 64, 47, 0.1);
   color: var(--color-danger);
 }
 .badge-pickup {
@@ -549,14 +734,14 @@ textarea {
 .badge-exception {
   background: rgba(227, 169, 59, 0.18);
   color: var(--color-accent-text);
-  border: 1px dashed var(--color-accent-dark);
+  box-shadow: inset 0 0 0 1px rgba(197, 143, 42, 0.5);
 }
 
 /* ===================== MODAL ===================== */
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(43, 38, 34, 0.45);
+  background: rgba(43, 38, 34, 0.4);
   z-index: 80;
   display: flex;
   align-items: center;
@@ -565,7 +750,7 @@ textarea {
 }
 .modal {
   background: var(--color-surface);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   box-shadow: var(--shadow-lg);
   width: 100%;
   max-width: 520px;
@@ -588,9 +773,16 @@ textarea {
   justify-content: center;
   width: 44px;
   height: 44px;
+  margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) 0 0;
   background: none;
   border: none;
+  border-radius: var(--radius-md);
   color: var(--color-text-secondary);
+  transition: background-color var(--dur-fast) var(--ease);
+}
+.modal-close:hover {
+  background: var(--color-raised);
+  color: var(--color-neutral-900);
 }
 .modal-actions {
   display: flex;
@@ -599,9 +791,21 @@ textarea {
   margin-top: var(--space-5);
   flex-wrap: wrap;
 }
+.modal-actions-center {
+  justify-content: center;
+}
 .modal-body-text {
   color: var(--color-neutral-900);
   margin-bottom: var(--space-4);
+}
+.error-modal-head {
+  position: relative;
+  text-align: center;
+}
+.error-modal-head .modal-close {
+  position: absolute;
+  top: 0;
+  right: 0;
 }
 .error-modal-icon {
   display: flex;
@@ -629,19 +833,38 @@ textarea {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  padding: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  min-height: 64px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
   flex-wrap: wrap;
   cursor: pointer;
-  transition: box-shadow 0.15s;
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
   text-decoration: none; /* [Next] filas clicables son <Link> */
   color: inherit; /* [Next] */
 }
+/* [Next] algunas filas son <button> (Pickups): mismo ancho y tipografía. */
+button.data-row {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+}
 .data-row:hover {
-  box-shadow: var(--shadow-md);
+  background: #fdfcfa;
+  border-color: var(--color-border-strong);
+}
+.data-row:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.data-row-compact {
+  min-height: 40px;
+  padding: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-1);
 }
 .data-row-main {
   display: flex;
@@ -658,8 +881,12 @@ textarea {
   text-align: center;
   padding: var(--space-7) var(--space-4);
   color: var(--color-text-secondary);
-  border: 1px dashed var(--color-border);
-  border-radius: var(--radius-md);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+}
+.empty-state-compact {
+  padding: var(--space-3);
+  margin: var(--space-3);
 }
 .empty-state-icon {
   display: flex;
@@ -676,25 +903,40 @@ textarea {
   margin-bottom: var(--space-4);
   flex-wrap: wrap;
 }
+/* Control segmentado: la pestaña activa sube un escalón (superficie blanca). */
 .view-tabs {
   display: flex;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  gap: 2px;
+  background: var(--color-raised);
   border-radius: var(--radius-md);
-  padding: 3px;
+  padding: var(--space-1);
 }
 .view-tab {
   background: none;
   border: none;
-  padding: 6px var(--space-3);
+  min-height: 32px;
+  padding: 0 var(--space-3);
   border-radius: var(--radius-sm);
   font-size: var(--text-small);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--color-text-secondary);
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
+}
+.view-tab:hover {
+  color: var(--color-neutral-900);
 }
 .view-tab.is-active {
-  background: var(--color-primary-dark);
-  color: #fff;
+  background: var(--color-surface);
+  color: var(--color-neutral-900);
+  box-shadow:
+    var(--shadow-sm),
+    inset 0 0 0 1px var(--color-border);
+}
+.view-tab:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 .agenda-nav {
   display: flex;
@@ -703,15 +945,16 @@ textarea {
 }
 .agenda-current-label {
   font-family: var(--font-display);
-  font-weight: 600;
-  min-width: 160px;
+  font-weight: 500;
+  min-width: 192px;
   text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 
 .calendar-root {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   overflow: hidden;
 }
 
@@ -726,18 +969,22 @@ textarea {
 }
 .today-panel {
   flex-shrink: 0;
-  width: 260px;
+  width: 280px;
 }
 .today-panel-toggle {
   width: 100%;
   margin-bottom: var(--space-2);
 }
 .today-panel-body {
-  padding: var(--space-3);
+  padding: var(--space-4);
 }
 .today-panel-body h3 {
-  margin: 0 0 var(--space-2);
+  margin: 0 0 var(--space-3);
 }
+.today-panel-body > .text-small:last-child {
+  margin-bottom: 0;
+}
+/* Filas quietas: una raya de 2px dice el tipo, sin fondo tintado. */
 .today-panel-list {
   list-style: none;
   margin: 0;
@@ -748,26 +995,27 @@ textarea {
 }
 .today-panel-list li {
   cursor: pointer;
-  padding: var(--space-2);
+  padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-sm);
   font-size: var(--text-small);
-  border-left: 3px solid var(--color-primary);
-  background: rgba(217, 113, 60, 0.08);
+  border-left: 2px solid var(--color-primary);
+  background: transparent;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: var(--space-1);
+  transition: background-color var(--dur-fast) var(--ease);
 }
 .today-panel-list li:hover {
-  background: rgba(217, 113, 60, 0.16);
+  background: var(--color-neutral-50);
 }
 /* Columna lateral de la Agenda: "Citas de hoy" + "Lista de espera". */
 .agenda-side {
   flex-shrink: 0;
-  width: 260px;
+  width: 280px;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-4);
 }
 .agenda-side .today-panel {
   width: 100%;
@@ -775,18 +1023,16 @@ textarea {
 .waiting-panel-sizes {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1);
-  margin-bottom: var(--space-2);
+  gap: var(--space-1) var(--space-3);
+  margin-bottom: var(--space-3);
 }
 .waiting-size-chip {
   font-size: var(--text-small);
-  padding: 2px var(--space-2);
-  border-radius: var(--radius-full);
-  background: rgba(110, 143, 118, 0.14);
-  color: var(--color-secondary-hover);
+  color: var(--color-neutral-900);
+  font-variant-numeric: tabular-nums;
 }
 .waiting-size-chip.is-empty {
-  opacity: 0.55;
+  color: var(--color-text-secondary);
 }
 .waiting-panel-list {
   max-height: 420px;
@@ -796,15 +1042,18 @@ textarea {
   cursor: default;
   flex-direction: column;
   align-items: stretch;
+  gap: var(--space-1);
+  padding: var(--space-3);
   border-left-color: var(--color-secondary);
-  background: rgba(110, 143, 118, 0.08);
+}
+.waiting-panel-list li + li {
+  margin-top: var(--space-1);
 }
 .waiting-panel-list li:hover {
-  background: rgba(110, 143, 118, 0.14);
+  background: var(--color-neutral-50);
 }
 .waiting-panel-list li.is-stale {
   border-left-color: var(--color-danger);
-  background: rgba(184, 64, 47, 0.06);
 }
 .waiting-panel-row {
   display: flex;
@@ -816,9 +1065,9 @@ textarea {
   color: var(--color-text-secondary);
 }
 .waiting-bar {
-  height: 6px;
+  height: 4px;
   border-radius: var(--radius-full);
-  background: var(--color-border);
+  background: var(--color-raised);
   overflow: hidden;
 }
 .waiting-bar > span {
@@ -841,10 +1090,10 @@ textarea {
 }
 .waiting-panel-confirm {
   margin-top: var(--space-2);
-  padding: var(--space-2);
-  border: 1px solid var(--color-danger);
-  border-radius: var(--radius-sm);
-  background: rgba(184, 64, 47, 0.06);
+  padding: var(--space-3);
+  border: 1px solid rgba(184, 64, 47, 0.4);
+  border-radius: var(--radius-md);
+  background: rgba(184, 64, 47, 0.04);
 }
 .waiting-panel-confirm p {
   margin: 0 0 var(--space-2);
@@ -870,93 +1119,17 @@ textarea {
 
 .today-panel-list li.is-cancelled {
   border-left-color: var(--color-danger);
-  background: rgba(184, 64, 47, 0.06);
   opacity: 0.75;
 }
 .today-panel-list .appt-time {
-  font-weight: 700;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 .today-panel-list .badge {
   margin-left: auto;
 }
 
-/* Day / Week grid */
-.cal-grid {
-  display: grid;
-}
-.cal-day-col-header {
-  padding: var(--space-2);
-  text-align: center;
-  font-size: var(--text-small);
-  font-weight: 600;
-  border-bottom: 1px solid var(--color-border);
-  border-left: 1px solid var(--color-border);
-  background: var(--color-neutral-50);
-}
-.cal-hour-label {
-  padding: var(--space-2);
-  font-size: var(--text-small);
-  color: var(--color-text-secondary);
-  text-align: right;
-  border-top: 1px solid var(--color-border);
-}
-.cal-cell {
-  border-top: 1px solid var(--color-border);
-  border-left: 1px solid var(--color-border);
-  min-height: 56px;
-  padding: 2px;
-  position: relative;
-}
-.cal-cell.is-blackout {
-  background: repeating-linear-gradient(45deg, #f2e9e0, #f2e9e0 6px, #ece0d3 6px, #ece0d3 12px);
-}
-
-/* Month grid */
-.cal-month-grid {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-}
-.cal-month-weekday {
-  padding: var(--space-2);
-  text-align: center;
-  font-size: var(--text-small);
-  font-weight: 600;
-  background: var(--color-neutral-50);
-  border-bottom: 1px solid var(--color-border);
-}
-.cal-month-day {
-  min-height: 96px;
-  border-top: 1px solid var(--color-border);
-  border-left: 1px solid var(--color-border);
-  padding: var(--space-2);
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-.cal-month-day.is-other-month {
-  background: var(--color-neutral-50);
-  opacity: 0.55;
-}
-.cal-month-day.is-today .cal-month-daynum {
-  background: var(--color-primary);
-  color: #fff;
-  border-radius: var(--radius-full);
-}
-.cal-month-daynum {
-  font-size: var(--text-small);
-  font-weight: 600;
-  width: 22px;
-  height: 22px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.cal-month-more {
-  font-size: var(--text-micro);
-  color: var(--color-text-secondary);
-}
-
-/* Year grid */
+/* Year grid — el mapa de calor: más citas, terracota más intensa. */
 .cal-year-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -968,13 +1141,18 @@ textarea {
   border-radius: var(--radius-md);
   padding: var(--space-3);
   cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease);
 }
 .cal-year-month:hover {
-  box-shadow: var(--shadow-sm);
+  border-color: var(--color-border-strong);
+}
+.cal-year-month:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 .cal-year-month-title {
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 500;
   font-size: var(--text-small);
   margin-bottom: var(--space-2);
   text-transform: capitalize;
@@ -985,44 +1163,59 @@ textarea {
   gap: 2px;
 }
 .cal-year-mini-day {
-  position: relative;
-  font-size: 9px;
+  font-size: 11px;
   text-align: center;
-  height: 16px;
+  height: 20px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 3px;
+  border-radius: var(--radius-xs);
   color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
-.cal-year-mini-day.has-appt {
-  background: var(--color-primary);
+.cal-year-mini-day.heat-1 {
+  background: rgba(217, 113, 60, 0.22);
+  color: var(--color-primary-hover);
+  font-weight: 500;
+}
+.cal-year-mini-day.heat-2 {
+  background: rgba(217, 113, 60, 0.5);
+  color: #5c2a10;
+  font-weight: 500;
+}
+.cal-year-mini-day.heat-3 {
+  background: var(--color-primary-dark);
   color: #fff;
-  font-weight: 700;
+  font-weight: 500;
 }
 .cal-year-mini-day.is-blackout {
-  background: #ece0d3;
+  background: repeating-linear-gradient(
+    45deg,
+    var(--color-raised),
+    var(--color-raised) 3px,
+    var(--color-border) 3px,
+    var(--color-border) 6px
+  );
 }
-.cal-year-mini-day-count {
-  position: absolute;
-  top: -3px;
-  right: -3px;
-  min-width: 10px;
-  height: 10px;
-  padding: 0 2px;
-  border-radius: 999px;
-  background: var(--color-neutral-900);
-  color: #fff;
-  font-size: 7px;
-  line-height: 10px;
-  font-weight: 700;
+.cal-year-legend {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  font-size: var(--text-micro);
+  color: var(--color-text-secondary);
+}
+.cal-year-legend .cal-year-mini-day {
+  width: 24px;
+  cursor: default;
 }
 
 /* Appointment tile */
 .appt-tile {
   border-radius: var(--radius-sm);
-  padding: 3px 6px;
+  padding: 2px var(--space-2);
   font-size: var(--text-micro);
   background: rgba(217, 113, 60, 0.14);
   border-left: 3px solid var(--color-primary);
@@ -1033,12 +1226,9 @@ textarea {
   white-space: nowrap;
   margin-bottom: 2px;
 }
-.appt-tile:hover {
-  box-shadow: var(--shadow-sm);
-}
 .appt-tile.is-quick {
   border-left-color: var(--color-secondary);
-  background: rgba(110, 143, 118, 0.14);
+  background: rgba(110, 143, 118, 0.16);
 }
 .appt-tile.is-auto {
   border-left-style: dashed;
@@ -1048,37 +1238,42 @@ textarea {
   border-left-style: dotted;
 }
 .appt-tile .appt-time {
-  font-weight: 700;
-  margin-right: 3px;
+  font-weight: 600;
+  margin-right: var(--space-1);
+  font-variant-numeric: tabular-nums;
 }
 
 /* react-big-calendar (Día/Semana/Mes) trae su propio CSS genérico — estas
-   reglas lo reemplazan para que se vea consistente con el resto de la app
-   (mismos tokens que las reglas cal-month y appt-tile de arriba, que siguen
-   siendo lo que usa la vista Año). Selectores compuestos (.rbc-event.appt-tile,
-   no .rbc-event solo) a propósito: ganan por especificidad sin depender de en
-   qué orden Next.js termine cargando esta hoja vs. react-big-calendar.css. */
+   reglas lo reemplazan para que se vea consistente con el resto de la app.
+   Selectores compuestos (.rbc-calendar .rbc-today, .rbc-event.appt-tile) a
+   propósito: ganan por especificidad sin depender de en qué orden Next.js
+   termine cargando esta hoja vs. react-big-calendar.css. */
 .rbc-calendar {
   font-family: var(--font-body);
   font-size: var(--text-small);
   color: var(--color-neutral-900);
 }
-.rbc-off-range-bg {
+.rbc-calendar .rbc-off-range-bg {
   background: var(--color-neutral-50);
 }
-.rbc-off-range {
+.rbc-calendar .rbc-off-range {
   color: var(--color-text-secondary);
 }
-.rbc-today {
-  background: transparent;
+/* "Hoy" sin el celeste de la librería: un lavado cálido apenas visible. */
+.rbc-calendar .rbc-today {
+  background: var(--color-primary-tint);
 }
-.rbc-header {
+.rbc-calendar .rbc-header {
   padding: var(--space-2);
   font-size: var(--text-small);
-  font-weight: 600;
-  background: var(--color-neutral-50);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  background: var(--color-surface);
   border-color: var(--color-border);
   text-transform: capitalize;
+}
+.rbc-calendar .rbc-header.rbc-today {
+  color: var(--color-primary-hover);
 }
 .rbc-month-view,
 .rbc-time-view,
@@ -1094,31 +1289,46 @@ textarea {
 .rbc-time-header-content {
   border-color: var(--color-border);
 }
+.rbc-calendar .rbc-month-view,
+.rbc-calendar .rbc-time-view {
+  border: none;
+}
 .rbc-date-cell {
   padding: var(--space-2) var(--space-2) 0;
   font-size: var(--text-small);
-  font-weight: 600;
+  font-weight: 500;
   text-align: right;
+  font-variant-numeric: tabular-nums;
 }
+/* El sello en el calendario: la huella marca el día de hoy. */
 .rbc-date-cell.rbc-now .rbc-button-link {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  border-radius: var(--radius-full);
-  background: var(--color-primary);
-  color: #fff;
+  gap: var(--space-1);
+  color: var(--color-primary-hover);
+  font-weight: 600;
+}
+.rbc-date-cell.rbc-now .rbc-button-link::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='5.2' cy='10.4' rx='2.1' ry='2.6' transform='rotate(-18 5.2 10.4)'/%3E%3Cellipse cx='9.3' cy='5.6' rx='2.2' ry='2.8' transform='rotate(-6 9.3 5.6)'/%3E%3Cellipse cx='14.7' cy='5.6' rx='2.2' ry='2.8' transform='rotate(6 14.7 5.6)'/%3E%3Cellipse cx='18.8' cy='10.4' rx='2.1' ry='2.6' transform='rotate(18 18.8 10.4)'/%3E%3Cpath d='M12 11.2c-2.7 0-5.6 3.4-5.6 6.2 0 1.8 1.3 2.8 2.9 2.8 1.2 0 1.8-.6 2.7-.6s1.5.6 2.7.6c1.6 0 2.9-1 2.9-2.8 0-2.8-2.9-6.2-5.6-6.2z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='5.2' cy='10.4' rx='2.1' ry='2.6' transform='rotate(-18 5.2 10.4)'/%3E%3Cellipse cx='9.3' cy='5.6' rx='2.2' ry='2.8' transform='rotate(-6 9.3 5.6)'/%3E%3Cellipse cx='14.7' cy='5.6' rx='2.2' ry='2.8' transform='rotate(6 14.7 5.6)'/%3E%3Cellipse cx='18.8' cy='10.4' rx='2.1' ry='2.6' transform='rotate(18 18.8 10.4)'/%3E%3Cpath d='M12 11.2c-2.7 0-5.6 3.4-5.6 6.2 0 1.8 1.3 2.8 2.9 2.8 1.2 0 1.8-.6 2.7-.6s1.5.6 2.7.6c1.6 0 2.9-1 2.9-2.8 0-2.8-2.9-6.2-5.6-6.2z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
 }
 .rbc-time-gutter .rbc-timeslot-group {
-  font-size: var(--text-small);
+  font-size: var(--text-micro);
   color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
 }
-.rbc-current-time-indicator {
+.rbc-calendar .rbc-current-time-indicator {
   background: var(--color-primary);
 }
-.rbc-show-more {
+.rbc-calendar .rbc-show-more {
   font-size: var(--text-micro);
+  font-weight: 500;
   color: var(--color-text-secondary);
   background: transparent;
 }
@@ -1128,18 +1338,25 @@ textarea {
   border-left: 3px solid var(--color-primary);
   border-radius: var(--radius-sm);
   color: var(--color-neutral-900);
-  padding: 2px 6px;
+  padding: 2px var(--space-2);
   font-size: var(--text-micro);
   box-shadow: none;
+  transition: background-color var(--dur-fast) var(--ease);
 }
 .rbc-event.appt-tile:hover,
 .rbc-event.appt-tile:focus {
   background: rgba(217, 113, 60, 0.22);
   outline: none;
 }
+.rbc-event.appt-tile:focus-visible {
+  box-shadow: var(--focus-ring);
+}
 .rbc-event.appt-tile.is-quick {
   border-left-color: var(--color-secondary);
-  background: rgba(110, 143, 118, 0.14);
+  background: rgba(110, 143, 118, 0.16);
+}
+.rbc-event.appt-tile.is-quick:hover {
+  background: rgba(110, 143, 118, 0.26);
 }
 .rbc-event.appt-tile.is-auto {
   border-left-style: dashed;
@@ -1149,21 +1366,27 @@ textarea {
   border-left-style: dotted;
 }
 .rbc-event.appt-tile .appt-time {
-  font-weight: 700;
-  margin-right: 3px;
+  font-weight: 600;
+  margin-right: var(--space-1);
+  font-variant-numeric: tabular-nums;
 }
 /* Blackout en Día/Semana/Mes (dayPropGetter en RbcCalendar.tsx agrega esta
-   clase) — mismo rayado que .cal-cell.is-blackout usaba en el grid viejo y
-   que .cal-year-mini-day.is-blackout sigue usando en la vista Año. */
-.rbc-day-bg.is-blackout {
-  background: repeating-linear-gradient(45deg, #f2e9e0, #f2e9e0 6px, #ece0d3 6px, #ece0d3 12px);
+   clase) — mismo rayado que .cal-year-mini-day.is-blackout en la vista Año. */
+.rbc-calendar .rbc-day-bg.is-blackout {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--color-neutral-50),
+    var(--color-neutral-50) 6px,
+    var(--color-raised) 6px,
+    var(--color-raised) 12px
+  );
 }
 
 /* ===================== RECOMMENDATION CARD ===================== */
 .recommendation-card {
-  border: 1px solid var(--color-accent);
-  background: rgba(227, 169, 59, 0.08);
-  border-radius: var(--radius-md);
+  border: 1px solid rgba(227, 169, 59, 0.6);
+  background: rgba(227, 169, 59, 0.06);
+  border-radius: var(--radius-lg);
   padding: var(--space-4);
   margin-bottom: var(--space-4);
 }
@@ -1195,7 +1418,7 @@ textarea {
   align-items: center;
   justify-content: space-between;
   padding: var(--space-2) 0;
-  border-top: 1px dashed var(--color-border);
+  border-top: 1px solid var(--color-border);
 }
 
 /* ===================== PICKUPS ===================== */
@@ -1209,16 +1432,17 @@ textarea {
   gap: var(--space-3);
 }
 .route-stop-num {
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   border-radius: var(--radius-full);
-  background: var(--color-primary);
+  background: var(--color-primary-dark);
   color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: var(--text-small);
-  font-weight: 700;
+  font-size: var(--text-micro);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   flex-shrink: 0;
 }
 .route-banner {
@@ -1226,8 +1450,8 @@ textarea {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  background: rgba(227, 169, 59, 0.15);
-  border: 1px solid var(--color-accent);
+  background: rgba(227, 169, 59, 0.1);
+  border: 1px solid rgba(227, 169, 59, 0.6);
   border-radius: var(--radius-md);
   padding: var(--space-3) var(--space-4);
   margin-bottom: var(--space-4);
@@ -1258,7 +1482,7 @@ textarea {
 .pet-card-main {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
 }
 .pet-card-actions {
   display: flex;
@@ -1272,12 +1496,12 @@ textarea {
 
 /* ===================== CONFIG SCREEN ===================== */
 .config-section {
-  margin-bottom: var(--space-6);
+  margin-bottom: var(--space-5);
 }
 .config-section h2 {
   margin-bottom: var(--space-1);
 }
-.config-section .text-small {
+.config-section > .text-small {
   margin-bottom: var(--space-4);
   display: block;
 }
@@ -1292,11 +1516,21 @@ textarea {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  background: var(--color-neutral-50);
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  min-height: 56px;
   flex-wrap: wrap;
+}
+
+/* ===================== MOTION ===================== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* ===================== RESPONSIVE ===================== */
@@ -1316,6 +1550,9 @@ textarea {
   .main-nav.is-open {
     display: flex;
   }
+  .nav-link {
+    min-height: 44px;
+  }
   .mobile-nav-toggle {
     display: inline-flex;
     align-items: center;
@@ -1324,9 +1561,9 @@ textarea {
     height: 44px;
     background: none;
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-md);
     position: fixed;
-    top: 8px;
+    top: 6px;
     right: var(--space-4);
     z-index: 25;
   }
@@ -1334,7 +1571,7 @@ textarea {
     flex-wrap: wrap;
   }
   .screen {
-    padding: var(--space-3);
+    padding: var(--space-4) var(--space-3);
   }
   .cal-year-grid {
     grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));

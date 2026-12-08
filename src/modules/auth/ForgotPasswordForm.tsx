@@ -6,6 +6,7 @@ import { ErrorModal } from "@/modules/shared/components/ErrorModal";
 import { PawPrintsSpinner } from "@/modules/shared/components/PawPrintsSpinner";
 
 import { useForgotPasswordForm } from "./hooks/useForgotPasswordForm";
+import { PawMark } from "@/modules/shared/components/PawMark";
 
 // Pantalla previa al login para pedir el link de recuperación de contraseña
 // por email (Supabase Auth) — mismo look que LoginForm.
@@ -17,14 +18,16 @@ export function ForgotPasswordForm() {
     <section className="screen-login">
       <div className="login-card card">
         <div className="login-brand">
-          <span className="login-brand-mark">🐾</span>
+          <span className="brand-mark">
+            <PawMark size={32} />
+          </span>
           <h1 className="login-title">Agenda</h1>
           <p className="login-subtitle">Peluquería Canina — acceso Admin</p>
         </div>
 
         {sent ? (
           <>
-            <p className="modal-body-text" style={{ textAlign: "center" }}>
+            <p className="modal-body-text text-center">
               Si <strong>{email}</strong> está registrado, te enviamos un email con un link para
               restablecer la contraseña.
             </p>
@@ -34,7 +37,7 @@ export function ForgotPasswordForm() {
           </>
         ) : (
           <form onSubmit={handleSubmit}>
-            <p className="text-small" style={{ marginBottom: "var(--space-4)" }}>
+            <p className="text-small mb-4">
               Ingresá tu email y te mandamos un link para restablecer la contraseña.
             </p>
             <div className="field">
@@ -54,11 +57,7 @@ export function ForgotPasswordForm() {
             >
               {submitting ? <PawPrintsSpinner /> : "Enviar link"}
             </button>
-            <Link
-              href="/login"
-              className="btn btn-text btn-sm btn-block"
-              style={{ marginTop: "var(--space-3)", textAlign: "center" }}
-            >
+            <Link href="/login" className="btn btn-text btn-sm btn-block mt-3">
               Volver a iniciar sesión
             </Link>
           </form>

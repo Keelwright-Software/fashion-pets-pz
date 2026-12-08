@@ -53,9 +53,7 @@ export function WaitingListView() {
                   <strong>{w.petName}</strong>
                   <span className="text-small">{w.ownerName}</span>
                   {w.staleReason ? (
-                    <span className="text-small" style={{ color: "var(--color-danger)" }}>
-                      {w.staleReason}
-                    </span>
+                    <span className="text-small text-danger">{w.staleReason}</span>
                   ) : null}
                 </div>
                 <div className="data-row-meta">
@@ -87,7 +85,7 @@ export function WaitingListView() {
         </div>
       )}
       {v.removeError ? (
-        <p className="text-small" role="alert" style={{ color: "var(--color-danger)" }}>
+        <p className="text-small text-danger" role="alert">
           {v.removeError}
         </p>
       ) : null}

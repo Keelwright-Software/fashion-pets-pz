@@ -2,6 +2,13 @@ import type { Appointment, BlackoutPeriod } from "@/modules/shared/types";
 
 import { useYearGrid } from "./hooks/useCalendarGrids";
 
+// Mapa de calor de la vista Año: el tono de terracota sube con la cantidad
+// de citas del día (1, 2, 3 o más) en vez de un contador encima del número.
+function heatLevel(count: number): string {
+  if (count <= 0) return "";
+  return `heat-${Math.min(count, 3)}`;
+}
+
 // Puerto de renderYear() — Día/Semana/Mes ahora los resuelve RbcCalendar.tsx
 // (react-big-calendar); esta sigue siendo la única vista con grid CSS
 // custom, ya que la librería no soporta año nativo.
@@ -37,26 +44,31 @@ export function YearGrid({
                 <div className="cal-year-mini-day" key={i} />
               ) : (
                 <div
-                  className={`cal-year-mini-day ${day.count > 0 ? "has-appt" : ""} ${day.blackout ? "is-blackout" : ""}`}
+                  className={`cal-year-mini-day ${day.count > 0 ? "has-appt" : ""} ${heatLevel(day.count)} ${day.blackout ? "is-blackout" : ""}`}
                   key={day.iso}
                   role="button"
                   tabIndex={0}
-                  title={day.count > 0 ? `${day.count} cita(s)` : undefined}
+                  title={
+                    day.count > 0 ? `${day.count} ${day.count === 1 ? "cita" : "citas"}` : undefined
+                  }
                   onClick={(e) => {
                     e.stopPropagation();
                     onGotoDay(day.iso);
                   }}
                 >
                   {day.dayNum}
-                  {day.count > 0 ? (
-                    <span className="cal-year-mini-day-count">{day.count}</span>
-                  ) : null}
                 </div>
               ),
             )}
           </div>
         </div>
       ))}
+      <div className="cal-year-legend" aria-hidden="true">
+        Citas por día
+        <span className="cal-year-mini-day heat-1">1</span>
+        <span className="cal-year-mini-day heat-2">2</span>
+        <span className="cal-year-mini-day heat-3">3+</span>
+      </div>
     </div>
   );
 }

@@ -74,7 +74,7 @@ export function OwnersList() {
             )}
           </div>
           {totalPages > 1 && (
-            <div className="modal-actions" style={{ justifyContent: "center", marginTop: 16 }}>
+            <div className="modal-actions modal-actions-center">
               <button
                 type="button"
                 className="btn btn-ghost btn-sm"
