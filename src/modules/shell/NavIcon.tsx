@@ -27,8 +27,13 @@ const PATHS: Record<NavIconName, ReactNode> = {
       <path d="M3.5 9.5h17M8 3v4M16 3v4M8 13.5h.01M12 13.5h.01M16 13.5h.01M8 17h.01M12 17h.01" />
     </>
   ),
+  // Una lista con un reloj: perros anotados que esperan un hueco.
   waiting: (
-    <path d="M7 3.5h10M7 20.5h10M8 3.5c0 4.5 8 4.5 8 8.5s-8 4-8 8.5M16 3.5c0 4.5-8 4.5-8 8.5" />
+    <>
+      <path d="M4 6h13M4 12h7M4 18h6" />
+      <circle cx="17" cy="16" r="4.5" />
+      <path d="M17 13.75V16l1.5 1.25" />
+    </>
   ),
   pickups: (
     <>
