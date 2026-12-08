@@ -32,7 +32,7 @@ export function SlotRecommendationModal({
       <Modal onClose={onDone}>
         <ModalHeader title={title} onClose={onDone} />
         <p>La cita quedó agendada.</p>
-        <p className="text-small" role="alert" style={{ color: "var(--color-danger)" }}>
+        <p className="text-small text-danger" role="alert">
           {r.staleReason}
         </p>
         <div className="modal-actions">
@@ -45,7 +45,7 @@ export function SlotRecommendationModal({
   }
 
   const errorLine = r.error ? (
-    <p className="text-small" role="alert" style={{ color: "var(--color-danger)" }}>
+    <p className="text-small text-danger" role="alert">
       {r.error}
     </p>
   ) : null;
@@ -110,7 +110,7 @@ export function SlotRecommendationModal({
       {r.loading ? (
         <WalkingDogLoader label="Buscando en la lista de espera…" />
       ) : r.loadError ? (
-        <p className="text-small" role="alert" style={{ color: "var(--color-danger)" }}>
+        <p className="text-small text-danger" role="alert">
           No se pudo consultar la lista de espera. El lugar sigue libre.{" "}
           <button className="btn btn-text btn-sm" onClick={r.retry}>
             Reintentar
@@ -126,7 +126,7 @@ export function SlotRecommendationModal({
           libre, sin coincidencias.
         </p>
       ) : rec ? (
-        <fieldset className="field" style={{ border: 0, padding: 0 }}>
+        <fieldset className="field field-group">
           <legend className="text-small">
             {rec.ranked
               ? "Recomendadas, primero la que espera hace más tiempo:"

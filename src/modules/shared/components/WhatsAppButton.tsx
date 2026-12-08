@@ -16,8 +16,8 @@ export function WhatsAppButton({ result, label }: WhatsAppButtonProps) {
   const multipart = messages.length > 1;
 
   return (
-    <div style={{ marginTop: 8 }}>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+    <div className="mt-2">
+      <div className="inline-actions">
         {(multipart ? messages : [null]).map((_, i) => (
           <button
             key={i}
@@ -31,34 +31,24 @@ export function WhatsAppButton({ result, label }: WhatsAppButtonProps) {
         ))}
       </div>
       {multipart ? (
-        <p className="text-small" style={{ marginTop: 4 }}>
+        <p className="text-small mt-1">
           El recordatorio es largo, así que se dividió en {messages.length} mensajes.
         </p>
       ) : null}
       {error ? (
-        <p
-          className="text-small"
-          role="alert"
-          style={{ marginTop: 4, color: "var(--color-danger)", whiteSpace: "pre-wrap" }}
-        >
+        <p className="text-small text-danger pre-wrap mt-1" role="alert">
           {error}
         </p>
       ) : null}
       {blocked !== null ? (
-        <p
-          className="text-small"
-          role="alert"
-          style={{ marginTop: 4, color: "var(--color-danger)" }}
-        >
+        <p className="text-small text-danger mt-1" role="alert">
           No se pudo abrir WhatsApp.{" "}
           <button type="button" className="btn btn-text btn-sm" onClick={() => copy(blocked)}>
             {copied ? "Mensaje copiado" : "Copiar mensaje"}
           </button>
         </p>
       ) : null}
-      <p className="text-small" style={{ marginTop: 4 }}>
-        Se abrirá WhatsApp con el mensaje listo — vos lo enviás.
-      </p>
+      <p className="text-small mt-1">Se abrirá WhatsApp con el mensaje listo — vos lo enviás.</p>
     </div>
   );
 }

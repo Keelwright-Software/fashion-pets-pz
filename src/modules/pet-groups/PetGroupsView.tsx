@@ -56,9 +56,7 @@ export function PetGroupsView() {
                     {warning ? (
                       <>
                         <br />
-                        <span className="text-small" style={{ color: "var(--color-accent-text)" }}>
-                          {warning}
-                        </span>
+                        <span className="text-small text-warning">{warning}</span>
                       </>
                     ) : null}
                   </span>

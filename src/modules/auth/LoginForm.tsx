@@ -7,6 +7,7 @@ import { PasswordInput } from "@/modules/shared/components/PasswordInput";
 import { PawPrintsSpinner } from "@/modules/shared/components/PawPrintsSpinner";
 
 import { useLoginForm } from "./hooks/useLoginForm";
+import { PawMark } from "@/modules/shared/components/PawMark";
 
 // Puerto de <section id="screen-login"> de docs/prototype/prototype.html.
 export function LoginForm() {
@@ -17,7 +18,9 @@ export function LoginForm() {
     <section className="screen-login">
       <form className="login-card card" onSubmit={handleSubmit}>
         <div className="login-brand">
-          <span className="login-brand-mark">🐾</span>
+          <span className="brand-mark">
+            <PawMark size={32} />
+          </span>
           <h1 className="login-title">Agenda</h1>
           <p className="login-subtitle">Peluquería Canina — acceso Admin</p>
         </div>
@@ -41,7 +44,7 @@ export function LoginForm() {
             required
           />
         </div>
-        <div style={{ textAlign: "right", marginBottom: "var(--space-3)" }}>
+        <div className="login-forgot">
           <Link href="/forgot-password" className="btn btn-text btn-sm">
             ¿Olvidaste tu contraseña?
           </Link>

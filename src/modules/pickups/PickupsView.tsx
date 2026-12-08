@@ -63,9 +63,7 @@ export function PickupsView() {
         </div>
       ) : v.showingRoute && route ? (
         <>
-          <h2 className="text-h2" style={{ marginBottom: 8 }}>
-            Ruta generada
-          </h2>
+          <h2 className="text-h2 mb-2">Ruta generada</h2>
           <div className="data-table">
             {route.stops.map((s, i) => (
               <div className="data-row" key={s.address}>
@@ -126,12 +124,12 @@ export function PickupsView() {
             ) : null}
           </div>
           {v.mapError ? (
-            <p className="text-small" role="alert" style={{ color: "var(--color-danger)" }}>
+            <p className="text-small text-danger" role="alert">
               {v.mapError}
             </p>
           ) : null}
           {v.blockedLink ? (
-            <p className="text-small" role="alert" style={{ color: "var(--color-danger)" }}>
+            <p className="text-small text-danger" role="alert">
               No se pudo abrir el mapa.{" "}
               <button className="btn btn-text btn-sm" onClick={() => void v.copyBlockedLink()}>
                 {v.copied ? "Link copiado" : "Copiar link"}
@@ -156,7 +154,6 @@ export function PickupsView() {
                 className="data-row"
                 key={p.appointmentId}
                 onClick={() => v.openAppointment(p.appointmentId)}
-                style={{ width: "100%", textAlign: "left", font: "inherit" }}
               >
                 <div className="data-row-main">
                   <strong>{p.petName}</strong>
@@ -171,7 +168,7 @@ export function PickupsView() {
             ))}
           </div>
           {v.routeError ? (
-            <p className="text-small" role="alert" style={{ color: "var(--color-danger)" }}>
+            <p className="text-small text-danger" role="alert">
               No se pudo generar la ruta. Te dejamos la lista sin ordenar; probá de nuevo en un
               rato.
             </p>

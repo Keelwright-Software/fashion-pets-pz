@@ -35,7 +35,7 @@ export function ConfigView() {
             <WarningIcon size={32} />
           </span>
           No se pudo cargar la configuración.
-          <div style={{ marginTop: 8 }}>
+          <div className="mt-2">
             <button className="btn btn-secondary btn-sm" onClick={() => void configQuery.refetch()}>
               Reintentar
             </button>
@@ -56,7 +56,8 @@ export function ConfigView() {
 
 function SaveButton({ busy, saved }: { busy: boolean; saved: boolean }) {
   return (
-    <div className="field" style={{ justifyContent: "flex-end" }}>
+    <div className="form-actions">
+      {saved && !busy && <span className="hint">Cambios guardados</span>}
       <button
         type="submit"
         className={`btn btn-primary ${busy ? "btn-loading" : ""}`}
@@ -64,7 +65,6 @@ function SaveButton({ busy, saved }: { busy: boolean; saved: boolean }) {
       >
         {busy ? <PawPrintsSpinner /> : "Guardar"}
       </button>
-      {saved && !busy && <span className="hint">Cambios guardados.</span>}
     </div>
   );
 }
@@ -113,8 +113,8 @@ function CapacityForm({ config, services }: { config: ShopConfig; services: Serv
           </div>
         ))}
       </div>
-      <div className="field-row" style={{ alignItems: "center" }}>
-        <p aria-live="polite">
+      <div className="form-footer">
+        <p className="form-footer-note" aria-live="polite">
           Total por día: <strong>{total}</strong> {total === 1 ? "mascota" : "mascotas"}
         </p>
         <SaveButton busy={save.busy} saved={save.saved} />
@@ -134,27 +134,23 @@ function HoursSection({ config }: { config: ShopConfig }) {
       <span className="text-small">
         Las citas solo pueden agendarse en estos días y dentro de este horario.
       </span>
-      <form className="field-row" onSubmit={handleSubmit} noValidate>
-        <div className={`field ${errors.openTime ? "has-error" : ""}`}>
-          <label htmlFor="cf-open">Apertura</label>
-          <input type="time" id="cf-open" {...register("openTime")} />
+      <form onSubmit={handleSubmit} noValidate>
+        <div className="field-row">
+          <div className={`field ${errors.openTime ? "has-error" : ""}`}>
+            <label htmlFor="cf-open">Apertura</label>
+            <input type="time" id="cf-open" {...register("openTime")} />
+          </div>
+          <div className={`field ${hoursError ? "has-error" : ""}`}>
+            <label htmlFor="cf-close">Cierre</label>
+            <input type="time" id="cf-close" {...register("closeTime")} />
+            <span className="error-msg">{hoursError}</span>
+          </div>
         </div>
-        <div className={`field ${hoursError ? "has-error" : ""}`}>
-          <label htmlFor="cf-close">Cierre</label>
-          <input type="time" id="cf-close" {...register("closeTime")} />
-          <span className="error-msg">{hoursError}</span>
-        </div>
-        <SaveButton busy={save.busy} saved={save.saved} />
-        <fieldset
-          className={`field ${errors.openWeekdays ? "has-error" : ""}`}
-          style={{ border: 0, padding: 0, margin: 0, flexBasis: "100%" }}
-        >
-          <legend className="text-small" style={{ fontWeight: 600 }}>
-            Días de atención
-          </legend>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-3)" }}>
+        <fieldset className={`field field-group ${errors.openWeekdays ? "has-error" : ""}`}>
+          <legend>Días de atención</legend>
+          <div className="checkbox-row">
             {DAY_OPTIONS.map((d) => (
-              <label className="checkbox-field" key={d} style={{ margin: 0 }}>
+              <label className="checkbox-field" key={d}>
                 <input type="checkbox" value={d} {...register("openWeekdays")} />
                 {DAY_LABEL[d]}
               </label>
@@ -162,6 +158,9 @@ function HoursSection({ config }: { config: ShopConfig }) {
           </div>
           <span className="error-msg">{errors.openWeekdays?.message}</span>
         </fieldset>
+        <div className="form-footer">
+          <SaveButton busy={save.busy} saved={save.saved} />
+        </div>
       </form>
       <ShopConfigSaveModals save={save} />
     </div>

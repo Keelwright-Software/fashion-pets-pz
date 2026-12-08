@@ -171,6 +171,7 @@ export function RbcCalendar({
     <DnDCalendar
       localizer={localizer}
       culture="es"
+      messages={{ showMore: (count: number) => `+${count} más` }}
       events={events}
       view={view as View}
       views={["day", "week", "month"]}

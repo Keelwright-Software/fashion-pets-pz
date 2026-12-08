@@ -8,6 +8,7 @@ import { PawPrintsSpinner } from "@/modules/shared/components/PawPrintsSpinner";
 import { VacatedSlotHost } from "@/modules/shared/components/SlotRecommendationModal";
 
 import { NAV_LINKS, useAppShell } from "./hooks/useAppShell";
+import { PawMark } from "@/modules/shared/components/PawMark";
 
 // Puerto del <header class="topbar"> + <nav class="main-nav"> de
 // docs/prototype/prototype.html — la navegación real ahora la maneja
@@ -24,7 +25,9 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="app-shell">
       <header className="topbar">
         <div className="topbar-brand">
-          <span className="login-brand-mark">🐾</span>
+          <span className="brand-mark">
+            <PawMark size={20} />
+          </span>
           <span className="topbar-title">Agenda</span>
         </div>
         <nav className={`main-nav ${navOpen ? "is-open" : ""}`} id="main-nav">
