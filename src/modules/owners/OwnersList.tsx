@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 
-import { DAY_LABEL } from "@/modules/shared/lib/labels";
+import { DAY_LABEL, DAY_OPTIONS, SIZE_LABEL } from "@/modules/shared/lib/labels";
+import type { PetSize } from "@/modules/shared/types";
 import { SearchIcon } from "@/modules/shared/components/SearchIcon";
 import { WalkingDogLoader } from "@/modules/shared/components/WalkingDogLoader";
 import { WarningIcon } from "@/modules/shared/components/WarningIcon";
@@ -13,7 +14,21 @@ import { useOwnersList } from "./hooks/useOwnersList";
 
 // Puerto de la pantalla "Dueños — Lista" (renderOwnersList() en app.js).
 export function OwnersList() {
-  const { query, setQuery, owners, page, setPage, totalPages, loading, error } = useOwnersList();
+  const {
+    query,
+    setQuery,
+    filters,
+    setFilter,
+    activeFilters,
+    clearFilters,
+    owners,
+    total,
+    page,
+    setPage,
+    totalPages,
+    loading,
+    error,
+  } = useOwnersList();
   const [creating, setCreating] = useState(false);
 
   return (
@@ -31,6 +46,69 @@ export function OwnersList() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
+      </div>
+      <div className="owner-filters" role="group" aria-label="Filtros de dueños">
+        <label className="owner-filter">
+          <span>Día fijo</span>
+          <select value={filters.fixedDay} onChange={(e) => setFilter("fixedDay", e.target.value)}>
+            <option value="">Todos</option>
+            <option value="none">Sin día fijo</option>
+            {DAY_OPTIONS.map((d) => (
+              <option key={d} value={d}>
+                {DAY_LABEL[d]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="owner-filter">
+          <span>Mascotas</span>
+          <select
+            value={filters.petCount}
+            onChange={(e) => setFilter("petCount", e.target.value as "" | "one" | "many")}
+          >
+            <option value="">Todas</option>
+            <option value="one">Una</option>
+            <option value="many">Dos o más</option>
+          </select>
+        </label>
+        <label className="owner-filter">
+          <span>Tamaño</span>
+          <select value={filters.petSize} onChange={(e) => setFilter("petSize", e.target.value)}>
+            <option value="">Todos</option>
+            {(Object.keys(SIZE_LABEL) as PetSize[]).map((s) => (
+              <option key={s} value={s}>
+                {SIZE_LABEL[s]}
+              </option>
+            ))}
+          </select>
+        </label>
+        {(
+          [
+            ["needsPickup", "Pickup"],
+            ["aggressive", "Agresivo"],
+            ["noHistory", "Mascota sin citas"],
+          ] as const
+        ).map(([key, text]) => (
+          <button
+            key={key}
+            type="button"
+            className={`owner-filter-toggle ${filters[key] ? "is-active" : ""}`}
+            aria-pressed={filters[key]}
+            onClick={() => setFilter(key, !filters[key])}
+          >
+            {text}
+          </button>
+        ))}
+        {activeFilters > 0 ? (
+          <>
+            <span className="owner-filters-count">
+              {total} {total === 1 ? "dueño" : "dueños"}
+            </span>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={clearFilters}>
+              Limpiar filtros
+            </button>
+          </>
+        ) : null}
       </div>
       {error && (
         <div className="empty-state">
