@@ -17,10 +17,16 @@ import { shopConfigApi } from "@/modules/shared/lib/shop-config-api";
 import {
   applyResults,
   fixedDayWarning,
+  matchesSearch,
   shiftMonth,
   toBatchItems,
   type DraftEntry,
 } from "../lib/month-booking";
+
+/** Cuántas mascotas para agregar se ofrecen como máximo por búsqueda. */
+const MAX_ADDABLE = 8;
+/** Letras mínimas para ofrecer mascotas que no están en la lista. */
+const MIN_ADD_SEARCH = 2;
 
 /** Lo que el último envío dejó: cuántas se agendaron y cuántas no. */
 interface Outcome {
@@ -32,7 +38,9 @@ export function useMonthBooking() {
   const queryClient = useQueryClient();
   const todayIso = toISODate(new Date());
   const [month, setMonth] = useState(todayIso.slice(0, 7));
-  const [showAll, setShowAll] = useState(false);
+  const [search, setSearch] = useState("");
+  // Mascotas que el Admin sumó a mano: quedan en la lista aunque no tengan fecha.
+  const [added, setAdded] = useState<ReadonlySet<string>>(new Set());
   const [entries, setEntries] = useState<DraftEntry[]>([]);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const nextKey = useRef(0);
@@ -45,12 +53,27 @@ export function useMonthBooking() {
   const { activeServices } = useServices();
 
   const allPets = useMemo(() => monthQuery.data?.pets ?? [], [monthQuery.data]);
-  // Las que tienen fechas en el borrador se ven siempre, aunque no les toque.
-  const pets = useMemo(() => {
+  // La lista del mes: a las que les toca, más las que tienen fechas en el
+  // borrador o se agregaron a mano. La búsqueda la filtra y además ofrece
+  // agregar las que coinciden pero no están.
+  const listed = useMemo(() => {
+    // Las agregadas a mano van arriba (la última primero), para verlas al agregarlas.
     const drafted = new Set(entries.map((e) => e.petId));
-    return showAll ? allPets : allPets.filter((p) => p.dueThisMonth || drafted.has(p.petId));
-  }, [allPets, entries, showAll]);
-  const hiddenCount = allPets.length - pets.length;
+    const byId = new Map(allPets.map((p) => [p.petId, p]));
+    const top = [...added].reverse().flatMap((id) => byId.get(id) ?? []);
+    const rest = allPets.filter(
+      (p) => !added.has(p.petId) && (p.dueThisMonth || drafted.has(p.petId)),
+    );
+    return [...top, ...rest];
+  }, [allPets, entries, added]);
+  const pets = useMemo(() => listed.filter((p) => matchesSearch(p, search)), [listed, search]);
+  const addable = useMemo(() => {
+    if (search.trim().length < MIN_ADD_SEARCH) return [];
+    const inList = new Set(listed.map((p) => p.petId));
+    return allPets
+      .filter((p) => !inList.has(p.petId) && matchesSearch(p, search))
+      .slice(0, MAX_ADDABLE);
+  }, [allPets, listed, search]);
 
   const book = useMutation({
     mutationFn: monthBookingApi.book,
@@ -71,8 +94,17 @@ export function useMonthBooking() {
   function changeMonth(delta: number) {
     setMonth((m) => shiftMonth(m, delta));
     setEntries([]);
+    setAdded(new Set());
+    setSearch("");
     setOutcome(null);
     book.reset();
+  }
+
+  /** Suma a la lista una mascota a la que no le toca, con una fecha para elegir. */
+  function addPet(pet: MonthBookingPet) {
+    setAdded((current) => new Set(current).add(pet.petId));
+    addEntry(pet);
+    setSearch("");
   }
 
   function addEntry(pet: MonthBookingPet) {
@@ -105,10 +137,13 @@ export function useMonthBooking() {
   return {
     month,
     changeMonth,
-    showAll,
-    setShowAll,
+    search,
+    setSearch,
     pets,
-    hiddenCount,
+    listedCount: listed.length,
+    addable,
+    canSearchToAdd: search.trim().length >= MIN_ADD_SEARCH,
+    addPet,
     loading: monthQuery.isPending,
     loadError: monthQuery.isError,
     reload: () => void monthQuery.refetch(),

@@ -28,6 +28,20 @@ export function shiftMonth(month: string, delta: number): string {
   return `${Math.floor(index / 12)}-${String((index % 12) + 1).padStart(2, "0")}`;
 }
 
+/** Texto sin tildes ni mayúsculas: "martin" encuentra a "Martín". */
+function fold(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+}
+
+/** Si la mascota coincide con la búsqueda por su nombre o el de su dueño. */
+export function matchesSearch(pet: { petName: string; ownerName: string }, query: string): boolean {
+  const q = fold(query.trim());
+  return !q || fold(pet.petName).includes(q) || fold(pet.ownerName).includes(q);
+}
+
 /** Aviso si la fecha no cae en el día fijo del dueño (el servidor la rechaza). */
 export function fixedDayWarning(date: string, fixedVisitDay: Weekday | null): string | null {
   if (!date || !fixedVisitDay || weekdayOfISO(date) === fixedVisitDay) return null;
