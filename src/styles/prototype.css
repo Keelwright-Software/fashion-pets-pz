@@ -1946,7 +1946,7 @@ button.data-row {
   }
 }
 
-/* Agendar por mes (agendado semiautomático). */
+/* Agendar por año (agendado semiautomático). */
 .month-nav {
   display: flex;
   align-items: center;

@@ -9,10 +9,9 @@ import type { MonthBookingPet } from "@/modules/shared/lib/month-booking-api";
 import type { PetSize } from "@/modules/shared/types";
 
 import { useMonthBooking } from "./hooks/useMonthBooking";
-import { monthLabel } from "./lib/month-booking";
 import { DatePicker } from "@/modules/shared/components/DatePicker";
 
-// Agendado semiautomático: el Admin elige el mes, ve a qué mascotas les toca,
+// Agendado semiautomático: el Admin elige el año, ve a qué mascotas les toca,
 // les pone fecha(s) y servicio, y agenda todo junto. La hora la calcula el
 // servidor; las que no pasan las reglas quedan marcadas con su motivo.
 export function MonthBookingView() {
@@ -21,20 +20,20 @@ export function MonthBookingView() {
   return (
     <section className="screen" data-screen="month-booking">
       <div className="screen-header">
-        <h1 className="text-h1">Agendar por mes</h1>
+        <h1 className="text-h1">Agendar por año</h1>
         <div className="month-nav">
           <button
             className="btn btn-secondary btn-sm"
-            onClick={() => v.changeMonth(-1)}
-            aria-label="Mes anterior"
+            onClick={() => v.changeYear(-1)}
+            aria-label="Año anterior"
           >
             ‹
           </button>
-          <span className="text-h3 month-nav-label">{monthLabel(v.month)}</span>
+          <span className="text-h3 month-nav-label">{v.year}</span>
           <button
             className="btn btn-secondary btn-sm"
-            onClick={() => v.changeMonth(1)}
-            aria-label="Mes siguiente"
+            onClick={() => v.changeYear(1)}
+            aria-label="Año siguiente"
           >
             ›
           </button>
@@ -76,7 +75,7 @@ export function MonthBookingView() {
             </div>
           ) : v.listedCount === 0 && !v.search ? (
             <div className="empty-state">
-              A ninguna mascota le toca grooming este mes. Buscá una para agregarla.
+              A ninguna mascota le toca grooming este año. Buscá una para agregarla.
             </div>
           ) : !v.canSearchToAdd ? (
             <div className="empty-state">Ninguna mascota de la lista coincide.</div>
@@ -84,7 +83,7 @@ export function MonthBookingView() {
 
           {v.canSearchToAdd ? (
             <div className="month-booking-addable" aria-live="polite">
-              <span className="text-small">Agregar a este mes</span>
+              <span className="text-small">Agregar a este año</span>
               {v.addable.length === 0 ? (
                 <span className="text-small">
                   {v.pets.length > 0
@@ -157,9 +156,7 @@ function PetRow({ pet, v }: { pet: MonthBookingPet; v: ReturnType<typeof useMont
         ) : null}
         <span className="text-small">{dueLabel(pet, v.minDate)}</span>
         {pet.scheduledDates.length > 0 ? (
-          <span className="text-small">
-            Ya agendada: {pet.scheduledDates.map(formatDateShort).join(", ")}
-          </span>
+          <span className="text-small">{scheduledLabel(pet.scheduledDates)}</span>
         ) : null}
       </div>
 
@@ -219,6 +216,12 @@ function PetRow({ pet, v }: { pet: MonthBookingPet; v: ReturnType<typeof useMont
       </div>
     </div>
   );
+}
+
+/** En el año puede tener muchas: hasta 3 se listan; si no, cuántas y la última. */
+function scheduledLabel(dates: readonly string[]): string {
+  if (dates.length <= 3) return `Ya agendada: ${dates.map(formatDateShort).join(", ")}`;
+  return `Ya tiene ${dates.length} citas este año, la última el ${formatDateShort(dates[dates.length - 1])}`;
 }
 
 function dueLabel(pet: MonthBookingPet, today: string): string {

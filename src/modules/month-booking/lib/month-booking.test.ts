@@ -4,8 +4,6 @@ import {
   applyResults,
   fixedDayWarning,
   matchesSearch,
-  monthLabel,
-  shiftMonth,
   toBatchItems,
   type DraftEntry,
 } from "./month-booking";
@@ -15,14 +13,6 @@ const entry = (key: string, date: string, serviceId = ""): DraftEntry => ({
   petId: "rex",
   date,
   serviceId,
-});
-
-describe("month helpers", () => {
-  it("formats and shifts months across years", () => {
-    expect(monthLabel("2027-01")).toBe("Enero 2027");
-    expect(shiftMonth("2026-12", 1)).toBe("2027-01");
-    expect(shiftMonth("2027-01", -1)).toBe("2026-12");
-  });
 });
 
 describe("fixedDayWarning", () => {

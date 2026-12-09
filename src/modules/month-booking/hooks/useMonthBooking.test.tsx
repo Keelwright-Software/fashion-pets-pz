@@ -5,12 +5,12 @@ import type { ReactNode } from "react";
 
 import { useMonthBooking } from "./useMonthBooking";
 
-const month = vi.fn();
+const year = vi.fn();
 const book = vi.fn();
 
 vi.mock("@/modules/shared/lib/month-booking-api", () => ({
   monthBookingApi: {
-    month: (...args: unknown[]) => month(...args),
+    year: (...args: unknown[]) => year(...args),
     book: (...args: unknown[]) => book(...args),
   },
 }));
@@ -36,25 +36,25 @@ function createWrapper() {
   };
 }
 
-const PET = (petId: string, dueThisMonth: boolean) => ({
+const PET = (petId: string, dueInPeriod: boolean) => ({
   petId,
   petName: petId,
   ownerName: "Ana",
   size: "medium",
   fixedVisitDay: "saturday" as const,
   avgServiceDurationMinutes: 60,
-  dueDate: dueThisMonth ? "2099-01-10" : null,
-  dueThisMonth,
+  dueDate: dueInPeriod ? "2099-01-10" : null,
+  dueInPeriod,
   scheduledDates: [],
 });
 
 beforeEach(() => {
-  month.mockReset();
+  year.mockReset();
   book.mockReset();
-  month.mockResolvedValue({
-    month: "2099-01",
+  year.mockResolvedValue({
+    year: "2099",
     start: "2099-01-01",
-    end: "2099-01-31",
+    end: "2099-12-31",
     pets: [PET("rex", true), PET("luna", false)],
   });
 });
@@ -68,10 +68,10 @@ describe("useMonthBooking", () => {
   });
 
   it("the search filters the list and offers matching pets that are not in it", async () => {
-    month.mockResolvedValue({
-      month: "2099-01",
+    year.mockResolvedValue({
+      year: "2099",
       start: "2099-01-01",
-      end: "2099-01-31",
+      end: "2099-12-31",
       pets: [
         { ...PET("rex", true), petName: "Rex", ownerName: "Ana" },
         { ...PET("bruno", true), petName: "Bruno", ownerName: "Raúl" },
@@ -101,7 +101,7 @@ describe("useMonthBooking", () => {
     const [entry] = result.current.entriesFor("luna");
     act(() => result.current.removeEntry(entry.key));
     expect(result.current.pets.map((p) => p.petId)).toEqual(["luna", "rex"]);
-    act(() => result.current.changeMonth(1));
+    act(() => result.current.changeYear(1));
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current.pets.map((p) => p.petId)).toEqual(["rex"]);
   });
