@@ -56,25 +56,57 @@ export function MonthBookingView() {
         </div>
       ) : (
         <>
-          {v.pets.length === 0 ? (
-            <div className="empty-state">A ninguna mascota le toca grooming este mes.</div>
-          ) : (
+          <div className="field month-booking-search">
+            <label htmlFor="mb-search">Buscar o agregar mascota</label>
+            <input
+              id="mb-search"
+              type="search"
+              autoComplete="off"
+              placeholder="Nombre de la mascota o del dueño"
+              value={v.search}
+              onChange={(e) => v.setSearch(e.target.value)}
+            />
+          </div>
+
+          {v.pets.length > 0 ? (
             <div className="data-table month-booking-list">
               {v.pets.map((pet) => (
                 <PetRow key={pet.petId} pet={pet} v={v} />
               ))}
             </div>
-          )}
-          {v.hiddenCount > 0 || v.showAll ? (
-            <label className="month-booking-toggle">
-              <input
-                type="checkbox"
-                checked={v.showAll}
-                onChange={(e) => v.setShowAll(e.target.checked)}
-              />
-              Mostrar también las mascotas a las que no les toca
-              {v.hiddenCount > 0 ? ` (${v.hiddenCount})` : ""}
-            </label>
+          ) : v.listedCount === 0 && !v.search ? (
+            <div className="empty-state">
+              A ninguna mascota le toca grooming este mes. Buscá una para agregarla.
+            </div>
+          ) : !v.canSearchToAdd ? (
+            <div className="empty-state">Ninguna mascota de la lista coincide.</div>
+          ) : null}
+
+          {v.canSearchToAdd ? (
+            <div className="month-booking-addable" aria-live="polite">
+              <span className="text-small">Agregar a este mes</span>
+              {v.addable.length === 0 ? (
+                <span className="text-small">
+                  {v.pets.length > 0
+                    ? "No hay otras mascotas con ese nombre."
+                    : "Ninguna mascota coincide."}
+                </span>
+              ) : (
+                v.addable.map((pet) => (
+                  <div className="blackout-item" key={pet.petId}>
+                    <span>
+                      <strong>{pet.petName}</strong>{" "}
+                      <span className="text-small">
+                        {pet.ownerName} · {dueLabel(pet, v.minDate)}
+                      </span>
+                    </span>
+                    <button className="btn btn-secondary btn-sm" onClick={() => v.addPet(pet)}>
+                      Agregar
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
           ) : null}
         </>
       )}
