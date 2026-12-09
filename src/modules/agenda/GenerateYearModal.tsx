@@ -57,18 +57,20 @@ function UnplacedList({ year, notes }: { year: number; notes: SchedulingUnplaced
   );
 }
 
-// Días abiertos que quedarían sin ninguna cita: no debería pasar, pero si
-// pasa se avisa antes de confirmar.
-function EmptyDays({ days }: { days: string[] | undefined }) {
+// Días abiertos que quedarían con menos de 2 citas: no debería pasar, pero
+// si pasa se avisa antes de confirmar.
+function SparseDays({ days }: { days: { date: string; count: number }[] | undefined }) {
   if (!days || days.length === 0) return null;
   return (
     <>
       <p className="modal-body-text">
-        <strong>Días sin citas</strong> (ninguna mascota puede ir sin romper una regla):
+        <strong>Días con menos de 2 citas</strong> (ninguna mascota puede ir sin romper una regla):
       </p>
       <ul className="modal-body-text">
         {days.map((d) => (
-          <li key={d}>{formatDateLong(d)}</li>
+          <li key={d.date}>
+            {formatDateLong(d.date)}: {d.count === 0 ? "sin citas" : "1 cita"}
+          </li>
         ))}
       </ul>
     </>
@@ -150,7 +152,7 @@ export function GenerateYearModal({ g }: { g: GenerateYear }) {
             )}
           </p>
           <UnplacedList year={p.targetYear} notes={p.unplaced} />
-          <EmptyDays days={p.emptyDays} />
+          <SparseDays days={p.sparseDays} />
           <NoteList title="Se van a saltear" notes={p.skipped} />
           {g.runError ? <p className="error-msg">{g.runError}</p> : null}
           <div className="modal-actions">
