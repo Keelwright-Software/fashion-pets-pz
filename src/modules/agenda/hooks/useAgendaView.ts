@@ -13,6 +13,8 @@ import {
 import { TODAY_ISO } from "@/modules/shared/lib/mock-data";
 
 export type CalView = "day" | "week" | "month" | "year";
+/** Calendario (grilla) o Lista (los días uno debajo del otro). Día es siempre calendario. */
+export type AgendaLayout = "calendar" | "list";
 
 export const VIEW_TABS: { view: CalView; label: string }[] = [
   { view: "day", label: "Día" },
@@ -24,6 +26,7 @@ export const VIEW_TABS: { view: CalView; label: string }[] = [
 // Puerto de renderAgenda() de app.js.
 export function useAgendaView() {
   const [view, setView] = useState<CalView>("month");
+  const [layout, setLayout] = useState<AgendaLayout>("calendar");
   const [anchor, setAnchor] = useState(TODAY_ISO);
   const [openAppointmentId, setOpenAppointmentId] = useState<string | null>(null);
 
@@ -73,6 +76,8 @@ export function useAgendaView() {
   return {
     view,
     setView,
+    layout: view === "day" ? ("calendar" as const) : layout,
+    setLayout,
     label,
     anchor,
     anchorDate,

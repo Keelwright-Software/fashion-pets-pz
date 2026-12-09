@@ -10,7 +10,8 @@ import { Modal, ModalHeader } from "@/modules/shared/components/Modal";
 import { PawPrintsSpinner } from "@/modules/shared/components/PawPrintsSpinner";
 import { WalkingDogLoader } from "@/modules/shared/components/WalkingDogLoader";
 import { WarningIcon } from "@/modules/shared/components/WarningIcon";
-import { formatDateLong, toISODate } from "@/modules/shared/lib/date-utils";
+import { addDays, formatDateLong, toISODate } from "@/modules/shared/lib/date-utils";
+import { useServices } from "@/modules/shared/hooks/useServices";
 import { usePetGroups } from "@/modules/shared/hooks/usePetGroups";
 import { useRescheduleAppointment } from "@/modules/shared/hooks/useRescheduleAppointment";
 import {
@@ -28,6 +29,8 @@ import { RbcCalendar, type PendingMove } from "./RbcCalendar";
 import { TodayAgendaPanel } from "./TodayAgendaPanel";
 import { WaitingListPanel } from "./WaitingListPanel";
 import { YearGrid } from "./CalendarGrids";
+import { AgendaDayList, AgendaYearList } from "./AgendaList";
+import { listDays, listYear } from "./lib/agenda-list";
 import { VIEW_TABS, useAgendaView } from "./hooks/useAgendaView";
 import { useAgendaData } from "./hooks/useAgendaData";
 import { useGenerateYear } from "./hooks/useGenerateYear";
@@ -42,6 +45,8 @@ export function AgendaView() {
   const {
     view,
     setView,
+    layout,
+    setLayout,
     label,
     anchor,
     anchorDate,
@@ -68,6 +73,8 @@ export function AgendaView() {
   } = useAgendaData(view, anchor, anchorDate, weekDays);
 
   const generateYear = useGenerateYear();
+  const { servicesById } = useServices();
+  const openWeekdays = shopConfig?.openWeekdays ?? DEFAULT_OPEN_WEEKDAYS;
 
   const [formState, setFormState] = useState<
     | { mode: "create"; presetDate: string }
@@ -116,6 +123,34 @@ export function AgendaView() {
         </div>
       </div>
     );
+  } else if (layout === "list" && view === "year") {
+    grid = (
+      <AgendaYearList
+        months={listYear(anchorDate.getFullYear(), appointments, blackoutPeriods, openWeekdays)}
+        year={anchorDate.getFullYear()}
+        petsById={petsById}
+        onGotoMonth={gotoMonth}
+        onGotoDay={gotoDay}
+      />
+    );
+  } else if (layout === "list") {
+    // Mes: solo los días del mes (la grilla trae también los bordes de las
+    // semanas vecinas). Semana: lunes a domingo.
+    const from = weekDays
+      ? weekDays[0]
+      : toISODate(new Date(anchorDate.getFullYear(), anchorDate.getMonth(), 1));
+    const to = weekDays
+      ? weekDays[6]
+      : addDays(toISODate(new Date(anchorDate.getFullYear(), anchorDate.getMonth() + 1, 1)), -1);
+    grid = (
+      <AgendaDayList
+        days={listDays(from, to, appointments, blackoutPeriods, openWeekdays)}
+        petsById={petsById}
+        servicesById={servicesById}
+        onOpenAppointment={openAppointment}
+        onGotoDay={gotoDay}
+      />
+    );
   } else if (view === "year") {
     grid = (
       <YearGrid
@@ -146,7 +181,7 @@ export function AgendaView() {
           appointments={appointments}
           petsById={petsById}
           blackoutPeriods={blackoutPeriods}
-          openWeekdays={shopConfig?.openWeekdays ?? DEFAULT_OPEN_WEEKDAYS}
+          openWeekdays={openWeekdays}
           onOpenAppointment={openAppointment}
           pendingMove={pendingMove}
           onDropPending={(move) => {
@@ -178,16 +213,37 @@ export function AgendaView() {
       </div>
 
       <div className="agenda-toolbar">
-        <div className="view-tabs">
-          {VIEW_TABS.map((t) => (
-            <button
-              key={t.view}
-              className={`view-tab ${view === t.view ? "is-active" : ""}`}
-              onClick={() => setView(t.view)}
-            >
-              {t.label}
-            </button>
-          ))}
+        <div className="agenda-toolbar-views">
+          <div className="view-tabs">
+            {VIEW_TABS.map((t) => (
+              <button
+                key={t.view}
+                className={`view-tab ${view === t.view ? "is-active" : ""}`}
+                onClick={() => setView(t.view)}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+          {view !== "day" ? (
+            <div className="view-tabs" role="group" aria-label="Forma de ver las citas">
+              {(
+                [
+                  ["calendar", "Calendario"],
+                  ["list", "Lista"],
+                ] as const
+              ).map(([value, text]) => (
+                <button
+                  key={value}
+                  className={`view-tab ${layout === value ? "is-active" : ""}`}
+                  aria-pressed={layout === value}
+                  onClick={() => setLayout(value)}
+                >
+                  {text}
+                </button>
+              ))}
+            </div>
+          ) : null}
         </div>
         <div className="agenda-nav">
           <button
