@@ -6,6 +6,8 @@ import { apiClient } from "./api-client";
 export interface SchedulingPetNote {
   petId: string;
   petName: string;
+  /** Para distinguir mascotas con el mismo nombre ("" si no se conoce). */
+  ownerName: string;
   reason: string;
 }
 

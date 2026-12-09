@@ -35,7 +35,7 @@ const PREVIEW = {
   appointmentsToCreate: 12,
   pets: [{ petId: "rex", petName: "Rex", count: 12 }],
   unplaced: [],
-  skipped: [{ petId: "luna", petName: "Luna", reason: "Sin historial" }],
+  skipped: [{ petId: "luna", petName: "Luna", ownerName: "Ana Mora", reason: "Sin historial" }],
   lastScheduledAt: null,
 };
 const REPORT = {

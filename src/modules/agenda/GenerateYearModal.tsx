@@ -10,6 +10,7 @@ import type {
 } from "@/modules/shared/lib/scheduling-api";
 
 import type { useGenerateYear } from "./hooks/useGenerateYear";
+import { petLabel } from "./lib/scheduling-notes";
 
 type GenerateYear = ReturnType<typeof useGenerateYear>;
 
@@ -27,7 +28,7 @@ function NoteList({ title, notes }: { title: string; notes: SchedulingPetNote[] 
       <ul className="modal-body-text">
         {notes.map((n) => (
           <li key={`${n.petId}-${n.reason}`}>
-            {n.petName}: {n.reason}
+            {petLabel(n)}: {n.reason}
           </li>
         ))}
       </ul>
@@ -47,7 +48,7 @@ function UnplacedList({ year, notes }: { year: number; notes: SchedulingUnplaced
       <ul className="modal-body-text">
         {notes.map((n) => (
           <li key={n.petId}>
-            {n.petName}: desde el {formatDateLong(n.dueDate)}. {n.reason}
+            {petLabel(n)}: desde el {formatDateLong(n.dueDate)}. {n.reason}
           </li>
         ))}
       </ul>
