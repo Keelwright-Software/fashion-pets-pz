@@ -60,13 +60,50 @@ beforeEach(() => {
 });
 
 describe("useMonthBooking", () => {
-  it("shows only the pets that are due, unless asked for all", async () => {
+  it("lists only the pets that are due", async () => {
     const { result } = renderHook(() => useMonthBooking(), { wrapper: createWrapper() });
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current.pets.map((p) => p.petId)).toEqual(["rex"]);
-    expect(result.current.hiddenCount).toBe(1);
-    act(() => result.current.setShowAll(true));
-    expect(result.current.pets.map((p) => p.petId)).toEqual(["rex", "luna"]);
+    expect(result.current.addable).toEqual([]);
+  });
+
+  it("the search filters the list and offers matching pets that are not in it", async () => {
+    month.mockResolvedValue({
+      month: "2099-01",
+      start: "2099-01-01",
+      end: "2099-01-31",
+      pets: [
+        { ...PET("rex", true), petName: "Rex", ownerName: "Ana" },
+        { ...PET("bruno", true), petName: "Bruno", ownerName: "Raúl" },
+        { ...PET("canela", false), petName: "Canela", ownerName: "Laura" },
+      ],
+    });
+    const { result } = renderHook(() => useMonthBooking(), { wrapper: createWrapper() });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    act(() => result.current.setSearch("r"));
+    expect(result.current.pets.map((p) => p.petId)).toEqual(["rex", "bruno"]);
+    expect(result.current.addable).toEqual([]); // una letra: solo filtra
+    act(() => result.current.setSearch("cane"));
+    expect(result.current.pets).toEqual([]);
+    expect(result.current.addable.map((p) => p.petId)).toEqual(["canela"]);
+    act(() => result.current.setSearch("RAUL"));
+    expect(result.current.pets.map((p) => p.petId)).toEqual(["bruno"]);
+  });
+
+  it("an added pet joins the list with a date to fill and stays after removing it", async () => {
+    const { result } = renderHook(() => useMonthBooking(), { wrapper: createWrapper() });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    act(() => result.current.setSearch("lu"));
+    const luna = result.current.addable[0];
+    act(() => result.current.addPet(luna));
+    expect(result.current.search).toBe("");
+    expect(result.current.pets.map((p) => p.petId)).toEqual(["luna", "rex"]); // arriba
+    const [entry] = result.current.entriesFor("luna");
+    act(() => result.current.removeEntry(entry.key));
+    expect(result.current.pets.map((p) => p.petId)).toEqual(["luna", "rex"]);
+    act(() => result.current.changeMonth(1));
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.pets.map((p) => p.petId)).toEqual(["rex"]);
   });
 
   it("warns live about closed days and dates off the fixed day", async () => {

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   applyResults,
   fixedDayWarning,
+  matchesSearch,
   monthLabel,
   shiftMonth,
   toBatchItems,
@@ -65,5 +66,15 @@ describe("applyResults", () => {
       },
     ]);
     expect(next).toEqual([entry("b", ""), { ...entry("c", "2027-01-16"), error: "Cupo lleno." }]);
+  });
+});
+
+describe("matchesSearch", () => {
+  const pet = { petName: "Canela", ownerName: "Martín Mora" };
+  it("matches the pet or the owner, ignoring accents and case", () => {
+    expect(matchesSearch(pet, "CANE")).toBe(true);
+    expect(matchesSearch(pet, "martin")).toBe(true);
+    expect(matchesSearch(pet, "  ")).toBe(true);
+    expect(matchesSearch(pet, "rex")).toBe(false);
   });
 });
