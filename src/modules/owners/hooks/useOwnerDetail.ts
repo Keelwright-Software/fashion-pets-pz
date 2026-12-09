@@ -10,15 +10,14 @@ import { appointmentsApi } from "@/modules/shared/lib/appointments-api";
 import { whatsAppForAllUpcoming } from "@/modules/shared/lib/whatsapp";
 import { toISODate } from "@/modules/shared/lib/date-utils";
 
-// Ventana hacia adelante para "próximas citas" — un año alcanza y sobra
-// para lo que un dueño puede tener agendado a la vez.
-const UPCOMING_WINDOW_DAYS = 365;
-
+// Ventana hacia adelante para "próximas citas": hasta el 31/12 del año que
+// viene, que es el que arma Programar agenda. Con 365 días desde hoy se
+// cortaba en diciembre y no se veían las citas de fin de año.
 function dateWindow() {
-  const now = Date.now();
+  const now = new Date();
   return {
-    todayIso: toISODate(new Date(now)),
-    untilIso: toISODate(new Date(now + UPCOMING_WINDOW_DAYS * 86_400_000)),
+    todayIso: toISODate(now),
+    untilIso: toISODate(new Date(now.getFullYear() + 1, 11, 31)),
   };
 }
 

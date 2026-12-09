@@ -63,6 +63,21 @@ describe("useOwnerDetail", () => {
     expect(result.current.pets.map((p) => p.name)).toEqual(["Rex"]);
   });
 
+  it("asks for appointments up to the end of next year, so December shows up", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 11, 9));
+    try {
+      getOwner.mockResolvedValue(OWNER);
+      listPets.mockResolvedValue({ data: [], total: 0, page: 1, limit: 1 });
+      renderHook(() => useOwnerDetail(OWNER.id), { wrapper: createWrapper() });
+      await waitFor(() =>
+        expect(listAppointmentsByRange).toHaveBeenCalledWith("2026-12-09", "2027-12-31"),
+      );
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("has no upcoming appointments and explains it on WhatsApp when none come back from the API", async () => {
     getOwner.mockResolvedValue(OWNER);
     listPets.mockResolvedValue({ data: [], total: 0, page: 1, limit: 20 });
