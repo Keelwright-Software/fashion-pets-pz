@@ -28,6 +28,8 @@ export interface SchedulingPreview {
   pets: SchedulingPetCount[];
   unplaced: SchedulingUnplacedNote[];
   skipped: SchedulingPetNote[];
+  /** Días abiertos y sin bloqueo que igual quedarían sin ninguna cita (ISO). */
+  emptyDays?: string[];
   /** Cuándo se crearon por última vez citas automáticas para ese año (ISO), o null. */
   lastScheduledAt: string | null;
 }
@@ -39,6 +41,8 @@ export interface SchedulingReport {
   unplaced: SchedulingUnplacedNote[];
   skipped: SchedulingPetNote[];
   failed: SchedulingPetNote[];
+  /** Las que no tuvieron lugar en el año y se anotaron en la lista de espera. */
+  waitlisted?: SchedulingUnplacedNote[];
 }
 
 export const schedulingApi = {

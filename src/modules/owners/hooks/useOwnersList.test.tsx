@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 
-import { useOwnersList } from "./useOwnersList";
+import { NO_FILTERS, filterParams, useOwnersList } from "./useOwnersList";
 
 const list = vi.fn();
 
@@ -83,5 +83,28 @@ describe("useOwnersList", () => {
     const { result } = renderHook(() => useOwnersList(), { wrapper: createWrapper() });
 
     await waitFor(() => expect(result.current.error).toBe("No se pudieron cargar los dueños."));
+  });
+});
+
+describe("owner filters", () => {
+  it("sends only the active filters", () => {
+    expect(filterParams(NO_FILTERS)).toEqual({});
+    expect(
+      filterParams({ ...NO_FILTERS, fixedDay: "none", petCount: "many", needsPickup: true }),
+    ).toEqual({ fixedDay: "none", petCount: "many", needsPickup: "true" });
+  });
+
+  it("queries with the filters and goes back to the first page", async () => {
+    list.mockResolvedValue({ data: [], total: 0, page: 1, limit: 20 });
+    const { result } = renderHook(() => useOwnersList(), { wrapper: createWrapper() });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    act(() => result.current.setPage(2));
+    act(() => result.current.setFilter("petSize", "small"));
+    await waitFor(() =>
+      expect(list).toHaveBeenLastCalledWith({ page: 1, limit: 20, q: undefined, petSize: "small" }),
+    );
+    expect(result.current.activeFilters).toBe(1);
+    act(() => result.current.clearFilters());
+    await waitFor(() => expect(result.current.activeFilters).toBe(0));
   });
 });
