@@ -28,8 +28,8 @@ export interface SchedulingPreview {
   pets: SchedulingPetCount[];
   unplaced: SchedulingUnplacedNote[];
   skipped: SchedulingPetNote[];
-  /** Días abiertos y sin bloqueo que igual quedarían sin ninguna cita (ISO). */
-  emptyDays?: string[];
+  /** Días abiertos y sin bloqueo que igual quedarían con menos de 2 citas. */
+  sparseDays?: { date: string; count: number }[];
   /** Cuándo se crearon por última vez citas automáticas para ese año (ISO), o null. */
   lastScheduledAt: string | null;
 }
