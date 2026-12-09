@@ -36,20 +36,39 @@ function NoteList({ title, notes }: { title: string; notes: SchedulingPetNote[] 
   );
 }
 
-// Nadie va a la lista de espera: un ciclo sin ningún día posible hasta fin de
-// año (p. ej. un día fijo en que la tienda cierra) solo se informa.
+// Un ciclo sin ningún día posible hasta fin de año (p. ej. un día fijo en que
+// la tienda cierra) se informa y la mascota se anota en la lista de espera.
 function UnplacedList({ year, notes }: { year: number; notes: SchedulingUnplacedNote[] }) {
   if (notes.length === 0) return null;
   return (
     <>
       <p className="modal-body-text">
-        <strong>Sin lugar en {year}</strong> (revisá su día fijo o los bloqueos):
+        <strong>Sin lugar en {year}</strong>, van a la lista de espera (revisá su día fijo o los
+        bloqueos):
       </p>
       <ul className="modal-body-text">
         {notes.map((n) => (
           <li key={n.petId}>
             {petLabel(n)}: desde el {formatDateLong(n.dueDate)}. {n.reason}
           </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+// Días abiertos que quedarían sin ninguna cita: no debería pasar, pero si
+// pasa se avisa antes de confirmar.
+function EmptyDays({ days }: { days: string[] | undefined }) {
+  if (!days || days.length === 0) return null;
+  return (
+    <>
+      <p className="modal-body-text">
+        <strong>Días sin citas</strong> (ninguna mascota puede ir sin romper una regla):
+      </p>
+      <ul className="modal-body-text">
+        {days.map((d) => (
+          <li key={d}>{formatDateLong(d)}</li>
         ))}
       </ul>
     </>
@@ -73,6 +92,7 @@ export function GenerateYearModal({ g }: { g: GenerateYear }) {
           notes={r.failed}
         />
         <UnplacedList year={r.targetYear} notes={r.unplaced} />
+        <NoteList title="Anotadas en la lista de espera" notes={r.waitlisted ?? []} />
         <NoteList title="Salteadas" notes={r.skipped} />
         {g.refreshFailed ? (
           <p className="modal-body-text text-small">
@@ -130,6 +150,7 @@ export function GenerateYearModal({ g }: { g: GenerateYear }) {
             )}
           </p>
           <UnplacedList year={p.targetYear} notes={p.unplaced} />
+          <EmptyDays days={p.emptyDays} />
           <NoteList title="Se van a saltear" notes={p.skipped} />
           {g.runError ? <p className="error-msg">{g.runError}</p> : null}
           <div className="modal-actions">
