@@ -12,7 +12,8 @@ import { pointChange, toMapPoint, type MapPoint } from "@/modules/shared/lib/map
 import { petFormSchema, type PetFormValues } from "@/modules/shared/lib/pet-schema";
 import { isGroomingUnit, sameFrequency } from "@/modules/shared/lib/grooming-frequency";
 import { petsApi, type PetInput } from "@/modules/shared/lib/pets-api";
-import type { GroomingFrequency, Pet, PetSize } from "@/modules/shared/types";
+import { useServices } from "@/modules/shared/hooks/useServices";
+import type { GroomingFrequency, Pet, PetSize, ServiceFrequency } from "@/modules/shared/types";
 
 type Stage = "form" | "aggressive-confirm" | "duplicate-name" | "frequency-conflict";
 
@@ -72,11 +73,20 @@ export function usePetForm({
       point: initialPoint,
       groomingEvery: pet?.groomingFrequency ? String(pet.groomingFrequency.every) : "",
       groomingUnit: pet?.groomingFrequency?.unit ?? "",
+      serviceFreq: Object.fromEntries(
+        (pet?.serviceFrequencies ?? []).map((f) => [
+          f.serviceId,
+          { every: String(f.frequency.every), unit: f.frequency.unit },
+        ]),
+      ),
       avgServiceDuration: pet?.avgServiceDuration != null ? String(pet.avgServiceDuration) : "",
       lastVisitDate: "",
     },
   });
 
+  // Los servicios activos se muestran en el formulario; las frecuencias de
+  // uno desactivado se conservan tal cual (no se ven, no se borran).
+  const { activeServices } = useServices();
   const [error, setError] = useState<string | null>(null);
   const [stage, setStage] = useState<Stage>("form");
   const [futureAppointmentCount, setFutureAppointmentCount] = useState(0);
@@ -97,6 +107,11 @@ export function usePetForm({
       locationAddress: values.hasOwnLocation ? values.locationAddress.trim() || null : null,
       locationPoint: pointChange(initialPoint, values.hasOwnLocation ? values.point : null),
       groomingFrequency: toFrequency(values),
+      serviceFrequencies: toServiceFrequencies(
+        values,
+        pet,
+        activeServices.map((s) => s.id),
+      ),
       avgServiceDuration: values.avgServiceDuration ? Number(values.avgServiceDuration) : null,
       lastVisitDate: values.lastVisitDate || undefined,
     };
@@ -262,7 +277,19 @@ export function usePetForm({
     frequency: toFrequency(watch()),
     groomingEvery: watch("groomingEvery"),
     setFrequency,
-    incomplete: !watch("groomingUnit") || !watch("avgServiceDuration"),
+    activeServices,
+    size: watch("size") as PetSize | "",
+    serviceFreq: watch("serviceFreq"),
+    // Incompleta para agendar: no va a ningún servicio, o va a Grooming
+    // completo sin duración promedio.
+    incomplete:
+      (!watch("groomingUnit") &&
+        toServiceFrequencies(
+          watch(),
+          pet,
+          activeServices.map((s) => s.id),
+        ).length === 0) ||
+      (!!watch("groomingUnit") && !watch("avgServiceDuration")),
     submitting: mutation.isPending || checkingConflict,
     error,
     clearError: () => setError(null),
@@ -287,4 +314,24 @@ function toFrequency(
   const every = Number(values.groomingEvery);
   if (!isGroomingUnit(values.groomingUnit) || !Number.isInteger(every) || every < 1) return null;
   return { every, unit: values.groomingUnit };
+}
+
+/**
+ * Frecuencias por servicio del catálogo para guardar: las del formulario con
+ * unidad elegida, más las de servicios que el formulario no muestra
+ * (desactivados), que se conservan.
+ */
+function toServiceFrequencies(
+  values: Pick<PetFormValues, "serviceFreq">,
+  pet: Pet | null,
+  shownIds: readonly string[],
+): ServiceFrequency[] {
+  const fromForm = Object.entries(values.serviceFreq ?? {}).flatMap(([serviceId, f]) => {
+    const frequency = toFrequency({ groomingEvery: f.every ?? "", groomingUnit: f.unit ?? "" });
+    return frequency ? [{ serviceId, frequency }] : [];
+  });
+  const hidden = (pet?.serviceFrequencies ?? []).filter(
+    (f) => !shownIds.includes(f.serviceId) && !fromForm.some((x) => x.serviceId === f.serviceId),
+  );
+  return [...fromForm, ...hidden];
 }

@@ -19,6 +19,11 @@ export const petFormSchema = z
     // Frecuencia "cada N <unidad>": unidad vacía = sin definir.
     groomingEvery: z.string(),
     groomingUnit: z.string(),
+    // Lo mismo por cada servicio del catálogo, por id: unidad vacía = no va.
+    serviceFreq: z.record(
+      z.string(),
+      z.object({ every: z.string().optional(), unit: z.string().optional() }),
+    ),
     avgServiceDuration: z.string(),
     // Última cita (opcional), pasada o futura: la base desde la que
     // "Programar agenda" calcula las siguientes. El API la guarda como cita
@@ -26,16 +31,17 @@ export const petFormSchema = z
     lastVisitDate: z.string(),
   })
   .superRefine((v, ctx) => {
-    if (v.groomingUnit && isGroomingUnit(v.groomingUnit)) {
-      const every = Number(v.groomingEvery);
-      const max = MAX_GROOMING_EVERY[v.groomingUnit];
-      if (!v.groomingEvery.trim() || !Number.isInteger(every) || every < 1 || every > max) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["groomingEvery"],
-          message: `Elegí un número entero entre 1 y ${max}.`,
-        });
+    const checkEvery = (every: string, unit: string, path: (string | number)[]) => {
+      if (!unit || !isGroomingUnit(unit)) return;
+      const n = Number(every);
+      const max = MAX_GROOMING_EVERY[unit];
+      if (!every.trim() || !Number.isInteger(n) || n < 1 || n > max) {
+        ctx.addIssue({ code: "custom", path, message: `Elegí un número entero entre 1 y ${max}.` });
       }
+    };
+    checkEvery(v.groomingEvery, v.groomingUnit, ["groomingEvery"]);
+    for (const [id, f] of Object.entries(v.serviceFreq)) {
+      checkEvery(f.every ?? "", f.unit ?? "", ["serviceFreq", id, "every"]);
     }
     if (v.hasOwnLocation && !v.point && !v.locationAddress) {
       ctx.addIssue({

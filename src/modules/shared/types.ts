@@ -41,7 +41,10 @@ export interface Pet {
   breed: string | null;
   size: PetSize;
   isAggressive: boolean;
+  /** Frecuencia de Grooming completo; null = no va a Grooming completo. */
   groomingFrequency: GroomingFrequency | null;
+  /** Servicios del catálogo a los que va, cada uno con su frecuencia. */
+  serviceFrequencies?: ServiceFrequency[];
   needsPickup: boolean;
   locationAddress: string | null;
   lat: number | null;
@@ -53,6 +56,11 @@ export interface Pet {
   lastAppointmentDate?: string | null;
   appointmentCount?: number;
   upcomingAppointmentCount?: number;
+}
+
+export interface ServiceFrequency {
+  serviceId: string;
+  frequency: GroomingFrequency;
 }
 
 export interface Appointment {
