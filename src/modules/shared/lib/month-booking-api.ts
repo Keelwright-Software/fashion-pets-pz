@@ -1,7 +1,7 @@
 import { apiClient } from "./api-client";
 import type { PetSize, Weekday } from "../types";
 
-// Agendado semiautomático: el Admin elige mes, mascotas, fechas y servicio;
+// Agendado semiautomático: el Admin elige año, mascotas, fechas y servicio;
 // la hora la calcula el servidor y cada cita pasa por las reglas de siempre.
 
 export interface MonthBookingPet {
@@ -13,14 +13,14 @@ export interface MonthBookingPet {
   avgServiceDurationMinutes: number | null;
   /** Cuándo le toca según su frecuencia (ISO), o null sin historial/frecuencia. */
   dueDate: string | null;
-  /** Le toca este mes o ya venía atrasada. */
-  dueThisMonth: boolean;
-  /** Citas no canceladas que ya tiene en el mes (ISO). */
+  /** Le toca en el año o ya venía atrasada. */
+  dueInPeriod: boolean;
+  /** Citas no canceladas que ya tiene en el año (ISO). */
   scheduledDates: string[];
 }
 
 export interface MonthBookingData {
-  month: string;
+  year: string;
   start: string;
   end: string;
   pets: MonthBookingPet[];
@@ -47,8 +47,8 @@ export interface MonthBookingReport {
 }
 
 export const monthBookingApi = {
-  month: (month: string) =>
-    apiClient.get<MonthBookingData>(`/month-booking?month=${encodeURIComponent(month)}`),
+  year: (year: string) =>
+    apiClient.get<MonthBookingData>(`/month-booking?year=${encodeURIComponent(year)}`),
   book: (items: MonthBookingItem[]) =>
     apiClient.post<MonthBookingReport>("/month-booking", { items }),
 };

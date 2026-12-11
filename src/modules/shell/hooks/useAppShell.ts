@@ -19,7 +19,7 @@ export const NAV_GROUPS: { label: string; links: NavLink[] }[] = [
     label: "Citas",
     links: [
       { href: "/agenda", label: "Agenda", icon: "agenda" },
-      { href: "/month-booking", label: "Agendar por mes", icon: "month" },
+      { href: "/month-booking", label: "Agendar por año", icon: "month" },
       { href: "/waiting-list", label: "Lista de espera", icon: "waiting" },
       { href: "/pickups", label: "Pickups", icon: "pickups" },
     ],
