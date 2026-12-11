@@ -2,7 +2,7 @@
 // y avgServiceDurationMinutes (API) a lat/lng/avgServiceDuration (frontend).
 
 import { isGroomingUnit } from "./grooming-frequency";
-import type { GroomingFrequency, Pet, PetSize } from "../types";
+import type { GroomingFrequency, Pet, PetSize, ServiceFrequency } from "../types";
 import { apiClient, toQueryString, type Page } from "./api-client";
 import type { MapPoint } from "./map-point";
 
@@ -15,6 +15,7 @@ interface PetRecord {
   isAggressive: boolean;
   groomingEvery: number | null;
   groomingUnit: string | null;
+  serviceFrequencies?: { serviceId: string; every: number; unit: string }[];
   needsPickup: boolean;
   locationAddress: string | null;
   locationLat: string | number | null;
@@ -38,6 +39,11 @@ function toPet(record: PetRecord): Pet {
       record.groomingEvery != null && record.groomingUnit && isGroomingUnit(record.groomingUnit)
         ? { every: record.groomingEvery, unit: record.groomingUnit }
         : null,
+    serviceFrequencies: (record.serviceFrequencies ?? []).flatMap((f) =>
+      isGroomingUnit(f.unit)
+        ? [{ serviceId: f.serviceId, frequency: { every: f.every, unit: f.unit } }]
+        : [],
+    ),
     needsPickup: record.needsPickup,
     locationAddress: record.locationAddress,
     lat: record.locationLat != null ? Number(record.locationLat) : null,
@@ -61,6 +67,8 @@ export interface PetInput {
   /** Ver pointChange(): undefined = no cambió, null = se quitó el punto. */
   locationPoint?: MapPoint | null;
   groomingFrequency: GroomingFrequency | null;
+  /** Si viene, reemplaza la lista entera (vacía = ningún servicio del catálogo). */
+  serviceFrequencies?: ServiceFrequency[];
   avgServiceDuration: number | null;
   /** yyyy-mm-dd: se registra como una cita completada ese día. */
   lastVisitDate?: string;
@@ -81,6 +89,13 @@ function toBody(input: PetInput) {
     }),
     groomingEvery: input.groomingFrequency?.every ?? null,
     groomingUnit: input.groomingFrequency?.unit ?? null,
+    ...(input.serviceFrequencies && {
+      serviceFrequencies: input.serviceFrequencies.map((f) => ({
+        serviceId: f.serviceId,
+        every: f.frequency.every,
+        unit: f.frequency.unit,
+      })),
+    }),
     avgServiceDurationMinutes: input.avgServiceDuration || null,
     ...(input.lastVisitDate && { lastVisitDate: input.lastVisitDate }),
   };

@@ -6,6 +6,7 @@ import { WalkingDogLoader } from "@/modules/shared/components/WalkingDogLoader";
 import { formatDateLong } from "@/modules/shared/lib/date-utils";
 import type {
   SchedulingPetNote,
+  SchedulingServiceCount,
   SchedulingUnplacedNote,
 } from "@/modules/shared/lib/scheduling-api";
 
@@ -57,6 +58,20 @@ function UnplacedList({ year, notes }: { year: number; notes: SchedulingUnplaced
   );
 }
 
+// Cuántas de cada servicio: Grooming completo y los del catálogo van aparte.
+function ByService({ counts }: { counts: SchedulingServiceCount[] | undefined }) {
+  if (!counts || counts.length === 0) return null;
+  return (
+    <ul className="modal-body-text">
+      {counts.map((c) => (
+        <li key={c.serviceId ?? "full"}>
+          {c.name}: {plural(c.count, "cita", "citas")}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 // Días abiertos que quedarían con menos de 2 citas: no debería pasar, pero
 // si pasa se avisa antes de confirmar.
 function SparseDays({ days }: { days: { date: string; count: number }[] | undefined }) {
@@ -89,6 +104,7 @@ export function GenerateYearModal({ g }: { g: GenerateYear }) {
           {plural(r.pets.length, "mascota", "mascotas")} entre el 01/01/{r.targetYear} y el 31/12/
           {r.targetYear}.
         </p>
+        <ByService counts={r.byService} />
         <NoteList
           title="Necesitan revisión manual (las demás mascotas no se afectaron)"
           notes={r.failed}
@@ -151,6 +167,7 @@ export function GenerateYearModal({ g }: { g: GenerateYear }) {
               </>
             )}
           </p>
+          <ByService counts={p.byService} />
           <UnplacedList year={p.targetYear} notes={p.unplaced} />
           <SparseDays days={p.sparseDays} />
           <NoteList title="Se van a saltear" notes={p.skipped} />

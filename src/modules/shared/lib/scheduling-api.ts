@@ -22,9 +22,17 @@ export interface SchedulingPetCount {
   count: number;
 }
 
+/** Citas de cada servicio (serviceId null = Grooming completo). */
+export interface SchedulingServiceCount {
+  serviceId: string | null;
+  name: string;
+  count: number;
+}
+
 export interface SchedulingPreview {
   targetYear: number;
   appointmentsToCreate: number;
+  byService?: SchedulingServiceCount[];
   pets: SchedulingPetCount[];
   unplaced: SchedulingUnplacedNote[];
   skipped: SchedulingPetNote[];
@@ -37,6 +45,7 @@ export interface SchedulingPreview {
 export interface SchedulingReport {
   targetYear: number;
   created: number;
+  byService?: SchedulingServiceCount[];
   pets: SchedulingPetCount[];
   unplaced: SchedulingUnplacedNote[];
   skipped: SchedulingPetNote[];

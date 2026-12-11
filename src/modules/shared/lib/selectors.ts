@@ -21,8 +21,13 @@ export function petsOfOwner(data: MockData, ownerId: string) {
   return data.pets.filter((p) => p.ownerId === ownerId);
 }
 
+/**
+ * Incompleta para agendar: no va a ningún servicio, o va a Grooming completo
+ * sin duración promedio (la de los servicios del catálogo sale del catálogo).
+ */
 export function isIncomplete(pet: Pet) {
-  return !pet.groomingFrequency || !pet.avgServiceDuration;
+  if (pet.groomingFrequency) return !pet.avgServiceDuration;
+  return (pet.serviceFrequencies ?? []).length === 0;
 }
 
 export function isBlackoutDate(data: MockData, iso: string) {
