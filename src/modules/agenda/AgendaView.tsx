@@ -182,6 +182,8 @@ export function AgendaView() {
           petsById={petsById}
           blackoutPeriods={blackoutPeriods}
           openWeekdays={openWeekdays}
+          openTime={shopConfig?.openTime}
+          closeTime={shopConfig?.closeTime}
           onOpenAppointment={openAppointment}
           pendingMove={pendingMove}
           onDropPending={(move) => {

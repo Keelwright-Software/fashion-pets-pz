@@ -1739,6 +1739,42 @@ button.data-row {
   margin-right: var(--space-1);
   font-variant-numeric: tabular-nums;
 }
+/* Columnas angostas (varias citas a la misma hora, lado a lado): sin la
+   etiqueta "08:00 – 09:30" de RBC (la hora ya va en el tile) y el nombre se
+   corta con "…" en vez de pisar el tile de al lado. El nombre completo va en
+   el tooltip. */
+.rbc-time-view .rbc-event.appt-tile .rbc-event-label {
+  display: none;
+}
+.rbc-time-view .rbc-event.appt-tile .rbc-event-content {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rbc-time-view .rbc-event.appt-tile {
+  min-width: 0;
+  padding: 2px 2px 2px 4px;
+  container-type: inline-size;
+}
+/* RBC deja 10px libres a la derecha de cada día: con varias citas lado a lado
+   ese espacio hace falta para los tiles. */
+.rbc-calendar .rbc-day-slot .rbc-events-container {
+  margin-right: 2px;
+}
+/* Muy angosto (p. ej. 6 citas a las 09:00 en la vista Semana): el nombre va
+   en vertical, que es el largo que sobra, y la hora se omite. */
+@container (max-width: 56px) {
+  .rbc-time-view .rbc-event.appt-tile .rbc-event-content {
+    writing-mode: vertical-rl;
+    white-space: nowrap;
+    height: 100%;
+    font-size: 11px;
+    line-height: 1.2;
+  }
+  .rbc-time-view .rbc-event.appt-tile .appt-time {
+    display: none;
+  }
+}
 /* Blackout en Día/Semana/Mes (dayPropGetter en RbcCalendar.tsx agrega esta
    clase) — mismo rayado que .cal-year-mini-day.is-blackout en la vista Año. */
 .rbc-calendar .rbc-day-bg.is-blackout {
