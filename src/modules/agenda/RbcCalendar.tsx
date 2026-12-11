@@ -83,6 +83,35 @@ function toDateTime(date: string, time: string): Date {
   return new Date(`${date}T${time}`);
 }
 
+const toMinutes = (time: string) => {
+  const [h = 0, m = 0] = time.split(":").map(Number);
+  return h * 60 + m;
+};
+
+/** Hora del día (solo cuenta la hora) para `min`/`max` del calendario. */
+const atMinutes = (minutes: number) => new Date(1970, 0, 1, Math.floor(minutes / 60), minutes % 60);
+
+/**
+ * Desde la hora en punto de apertura (o de la primera cita, si es antes)
+ * hasta la de cierre (o el fin de la última cita, si es después).
+ */
+export function visibleHours(
+  events: readonly RbcEvent[],
+  openTime: string | undefined,
+  closeTime: string | undefined,
+): [Date, Date] {
+  let from = openTime ? toMinutes(openTime) : 0;
+  let to = closeTime ? toMinutes(closeTime) : 24 * 60;
+  for (const e of events) {
+    from = Math.min(from, e.start.getHours() * 60 + e.start.getMinutes());
+    const sameDay = e.end.toDateString() === e.start.toDateString();
+    to = Math.max(to, sameDay ? e.end.getHours() * 60 + e.end.getMinutes() : 24 * 60);
+  }
+  from = Math.floor(from / 60) * 60;
+  to = Math.min(24 * 60 - 1, Math.ceil(to / 60) * 60);
+  return [atMinutes(from), atMinutes(to)];
+}
+
 // Cita recién soltada, todavía sin confirmar por el usuario — ver comentario
 // sobre pendingMove más abajo.
 export interface PendingMove {
@@ -99,6 +128,9 @@ interface RbcCalendarProps {
   petsById: Map<string, Pet>;
   blackoutPeriods: BlackoutPeriod[];
   openWeekdays: readonly Weekday[];
+  /** Horario de la tienda ("08:00"): Día y Semana muestran solo esas horas. */
+  openTime?: string;
+  closeTime?: string;
   onOpenAppointment: (id: string) => void;
   pendingMove: PendingMove | null;
   onDropPending: (move: PendingMove) => void;
@@ -112,6 +144,8 @@ export function RbcCalendar({
   petsById,
   blackoutPeriods,
   openWeekdays,
+  openTime,
+  closeTime,
   onOpenAppointment,
   pendingMove,
   onDropPending,
@@ -149,6 +183,13 @@ export function RbcCalendar({
     return result;
   }, [appointments, petsById, pendingMove]);
 
+  // Día y Semana muestran el horario de la tienda (más alto cada turno), pero
+  // nunca esconden una cita cargada fuera de horario.
+  const [min, max] = useMemo(
+    () => visibleHours(events, openTime, closeTime),
+    [events, openTime, closeTime],
+  );
+
   function handleEventDrop({ event, start }: EventInteractionArgs<RbcEvent>) {
     const startDate = new Date(start);
     onDropPending({
@@ -181,6 +222,14 @@ export function RbcCalendar({
       eventPropGetter={(event) => eventPropGetter(event as RbcEvent)}
       dayPropGetter={dayPropGetter}
       components={{ event: EventContent }}
+      // Varias citas a la misma hora van una al lado de la otra, sin taparse
+      // (con "overlap", el default, se montaban como cartas: 2026-12-10).
+      dayLayoutAlgorithm="no-overlap"
+      tooltipAccessor={(event) =>
+        `${(event as RbcEvent).resource.appt.startTime} ${(event as RbcEvent).title}`
+      }
+      min={min}
+      max={max}
       style={{ height: 640 }}
       draggableAccessor={draggableAccessor}
       resizable={false}
