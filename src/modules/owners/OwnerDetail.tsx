@@ -31,6 +31,7 @@ import { PetForm } from "./PetForm";
 import { useDeleteOwner } from "./hooks/useDeleteOwner";
 import { useDeletePet } from "./hooks/useDeletePet";
 import { useOwnerDetail } from "./hooks/useOwnerDetail";
+import { useServices } from "@/modules/shared/hooks/useServices";
 
 // Puerto de "Ficha del Dueño" (renderOwnerDetail() en app.js).
 export function OwnerDetail({ ownerId }: { ownerId: string }) {
@@ -51,6 +52,7 @@ export function OwnerDetail({ ownerId }: { ownerId: string }) {
   const [petModal, setPetModal] = useState<"new" | Pet | null>(null);
   const [editingAppointment, setEditingAppointment] = useState<Appointment | null>(null);
   const deletePet = useDeletePet();
+  const { servicesById } = useServices();
   const deleteOwner = useDeleteOwner(ownerId);
 
   if (loading) {
@@ -196,6 +198,13 @@ export function OwnerDetail({ ownerId }: { ownerId: string }) {
                         {p.groomingFrequency ? (
                           <FrequencyBadge frequency={p.groomingFrequency} />
                         ) : null}
+                        {(p.serviceFrequencies ?? []).map((f) => (
+                          <FrequencyBadge
+                            key={f.serviceId}
+                            frequency={f.frequency}
+                            service={servicesById.get(f.serviceId)?.name ?? "Servicio"}
+                          />
+                        ))}
                       </div>
                     </div>
                     <div className="pet-card-actions">

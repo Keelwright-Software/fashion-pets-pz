@@ -18,6 +18,20 @@ vi.mock("@/modules/shared/lib/pets-api", () => ({
   },
 }));
 
+const QUICK = {
+  id: "svc-quick",
+  name: "Servicio rápido",
+  durationSmallMinutes: 20,
+  durationMediumMinutes: 30,
+  durationExtraLargeMinutes: 45,
+  maxPetsPerDay: 4,
+  active: true,
+};
+
+vi.mock("@/modules/shared/lib/services-api", () => ({
+  servicesApi: { list: () => Promise.resolve([QUICK]) },
+}));
+
 const listAppointments = vi.fn();
 const cancelAppointment = vi.fn();
 
@@ -97,6 +111,52 @@ describe("usePetForm", () => {
     expect(create.mock.calls[0][0]).toMatchObject({ name: "Luna", breed: "Poodle", size: "small" });
     expect(onSaved).toHaveBeenCalled();
     expect(onClose).toHaveBeenCalled();
+  });
+
+  it("saves a pet that only goes to Servicio rápido, every 2 weeks", async () => {
+    create.mockResolvedValue({ ...REX, id: "new" });
+    const { result } = renderHook(
+      () => usePetForm({ ownerId: "o1", existingPets: [], onClose: vi.fn() }),
+      { wrapper: createWrapper() },
+    );
+    await waitFor(() => expect(result.current.activeServices).toHaveLength(1));
+
+    act(() => {
+      fillRequiredFields(result.current.setValue);
+      result.current.setValue(`serviceFreq.${QUICK.id}.every`, "2");
+      result.current.setValue(`serviceFreq.${QUICK.id}.unit`, "week");
+    });
+    // Sin Grooming completo pero con un servicio: no está incompleta.
+    expect(result.current.incomplete).toBe(false);
+    await act(async () => {
+      await result.current.handleSubmit(fakeSubmitEvent());
+    });
+
+    await waitFor(() => expect(create).toHaveBeenCalled());
+    expect(create.mock.calls[0][0]).toMatchObject({
+      groomingFrequency: null,
+      serviceFrequencies: [{ serviceId: QUICK.id, frequency: { every: 2, unit: "week" } }],
+    });
+  });
+
+  it("keeps the services it already had when editing something else", async () => {
+    update.mockResolvedValue(REX);
+    const pet = {
+      ...REX,
+      serviceFrequencies: [
+        { serviceId: QUICK.id, frequency: { every: 1, unit: "month" as const } },
+      ],
+    };
+    const { result } = renderHook(
+      () => usePetForm({ pet, ownerId: "o1", existingPets: [], onClose: vi.fn() }),
+      { wrapper: createWrapper() },
+    );
+    act(() => result.current.setValue("name", "Rex II"));
+    await act(async () => {
+      await result.current.handleSubmit(fakeSubmitEvent());
+    });
+    await waitFor(() => expect(update).toHaveBeenCalled());
+    expect(update.mock.calls[0][1].serviceFrequencies).toEqual(pet.serviceFrequencies);
   });
 
   it("blocks submit when breed is missing", async () => {

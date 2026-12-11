@@ -656,6 +656,17 @@ input[type="radio"] {
   font-size: var(--text-small);
   color: var(--color-accent-text);
 }
+/* Servicios a los que va la mascota, cada uno con su frecuencia (PetForm). */
+.pet-services-title {
+  margin: var(--space-4) 0 var(--space-1);
+  font-size: var(--text-body);
+  font-weight: 500;
+}
+.pet-services-hint {
+  margin-bottom: var(--space-3);
+  font-size: var(--text-small);
+  color: var(--color-text-secondary);
+}
 /* Frecuencia "Cada [N] [unidad]" con atajos (PetForm). */
 .freq-field {
   border: 0;

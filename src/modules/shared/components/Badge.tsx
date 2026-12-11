@@ -10,8 +10,20 @@ export function SizeBadge({ size }: { size: PetSize }) {
   return <span className="badge badge-size">{SIZE_LABEL[size]}</span>;
 }
 
-export function FrequencyBadge({ frequency }: { frequency: GroomingFrequency }) {
-  return <span className="badge badge-size">{frequencyLabel(frequency)}</span>;
+/** Frecuencia de Grooming completo, o de un servicio del catálogo si viene `service`. */
+export function FrequencyBadge({
+  frequency,
+  service,
+}: {
+  frequency: GroomingFrequency;
+  service?: string;
+}) {
+  const label = frequencyLabel(frequency);
+  return (
+    <span className="badge badge-size">
+      {service ? `${service}: ${label.toLowerCase()}` : label}
+    </span>
+  );
 }
 
 export function ServiceBadge({ name }: { name: string }) {
