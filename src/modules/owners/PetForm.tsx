@@ -14,7 +14,8 @@ import {
 } from "@/modules/shared/lib/grooming-frequency";
 import { toISODate } from "@/modules/shared/lib/date-utils";
 import { lastAppointmentLabel } from "@/modules/shared/lib/pet-history";
-import { SIZE_LABEL } from "@/modules/shared/lib/labels";
+import { FULL_GROOM_LABEL, SIZE_LABEL } from "@/modules/shared/lib/labels";
+import { durationFor } from "@/modules/shared/lib/service-catalog";
 import type { Owner, Pet, PetSize } from "@/modules/shared/types";
 
 import { usePetForm } from "./hooks/usePetForm";
@@ -48,6 +49,9 @@ export function PetForm({ pet = null, owner, existingPets, onSaved, onClose }: P
     frequency,
     setFrequency,
     groomingEvery,
+    activeServices,
+    size,
+    serviceFreq,
     incomplete,
     submitting,
     error,
@@ -192,8 +196,13 @@ export function PetForm({ pet = null, owner, existingPets, onSaved, onClose }: P
               Usa la ubicación del dueño: {ownerLocationLabel(owner)}
             </p>
           )}
+          <h3 className="pet-services-title">Servicios y frecuencia</h3>
+          <p className="pet-services-hint">
+            Cada cuánto viene a cada servicio. «No va» si no lo usa: así Programar agenda la agenda
+            como corresponde.
+          </p>
           <fieldset className={`field freq-field ${errors.groomingEvery ? "has-error" : ""}`}>
-            <legend>Frecuencia de grooming</legend>
+            <legend>{FULL_GROOM_LABEL}</legend>
             <div className="freq-inputs">
               <span aria-hidden="true">Cada</span>
               <input
@@ -206,7 +215,7 @@ export function PetForm({ pet = null, owner, existingPets, onSaved, onClose }: P
                 {...register("groomingEvery")}
               />
               <select id="pf-freq-unit" aria-label="Unidad" {...register("groomingUnit")}>
-                <option value="">Sin definir</option>
+                <option value="">No va</option>
                 {GROOMING_UNITS.map((u) => (
                   <option key={u} value={u}>
                     {unitLabel(u, Number(groomingEvery) || 2)}
@@ -229,9 +238,49 @@ export function PetForm({ pet = null, owner, existingPets, onSaved, onClose }: P
             </div>
             <span className="error-msg">{errors.groomingEvery?.message}</span>
           </fieldset>
+          {activeServices.map((s) => {
+            const every = serviceFreq?.[s.id]?.every ?? "";
+            const goes = !!serviceFreq?.[s.id]?.unit;
+            const message = errors.serviceFreq?.[s.id]?.every?.message;
+            return (
+              <fieldset key={s.id} className={`field freq-field ${message ? "has-error" : ""}`}>
+                <legend>{s.name}</legend>
+                <div className="freq-inputs">
+                  <span aria-hidden="true">Cada</span>
+                  <input
+                    type="number"
+                    aria-label={`${s.name}: cada cuántos`}
+                    min={1}
+                    step={1}
+                    inputMode="numeric"
+                    {...register(`serviceFreq.${s.id}.every`)}
+                  />
+                  <select
+                    aria-label={`${s.name}: unidad`}
+                    {...register(`serviceFreq.${s.id}.unit`)}
+                  >
+                    <option value="">No va</option>
+                    {GROOMING_UNITS.map((u) => (
+                      <option key={u} value={u}>
+                        {unitLabel(u, Number(every) || 2)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                {goes && size && (
+                  <span className="hint">
+                    Dura {durationFor(s, size)} min ({SIZE_LABEL[size].toLowerCase()}).
+                  </span>
+                )}
+                <span className="error-msg">{message}</span>
+              </fieldset>
+            );
+          })}
           <div className="field-row">
             <div className="field">
-              <label htmlFor="pf-duration">Duración promedio (min)</label>
+              <label htmlFor="pf-duration">
+                Duración de {FULL_GROOM_LABEL.toLowerCase()} (min)
+              </label>
               <input type="number" id="pf-duration" min={1} {...register("avgServiceDuration")} />
             </div>
             <div className={`field ${errors.lastVisitDate ? "has-error" : ""}`}>
