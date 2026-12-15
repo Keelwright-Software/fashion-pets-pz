@@ -1,4 +1,5 @@
 import { ApiError } from "./api-client";
+import { PartialMoveError } from "./pet-groups";
 
 // Traducción genérica de errores de la API para forms de creación/edición —
 // la mayoría de estos casos ya están bloqueados por la validación
@@ -31,3 +32,14 @@ export function translateBusinessRuleError(err: unknown): string {
 }
 
 export const translateAppointmentError = translateBusinessRuleError;
+
+/**
+ * Si la cita no entró porque el cupo de ese día ya está lleno, el mensaje de
+ * la API ("Ese día ya tiene el máximo de…"); si no, null. Ese caso no es un
+ * error: se pregunta si agendar igual y se vuelve a mandar con `allowOverCapacity`.
+ * También cuando la que no entró es una del grupo (las demás ya se movieron).
+ */
+export function dayFullMessage(err: unknown): string | null {
+  const cause = err instanceof PartialMoveError ? err.reason : err;
+  return cause instanceof ApiError && cause.code === "DAY_FULL" ? cause.messages.join(" ") : null;
+}

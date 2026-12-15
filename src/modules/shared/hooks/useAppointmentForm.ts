@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { translateAppointmentError } from "../lib/api-errors";
+import { dayFullMessage, translateAppointmentError } from "../lib/api-errors";
 import { appointmentFormSchema, type AppointmentFormValues } from "../lib/appointment-schema";
 import { appointmentsApi, type AppointmentInput } from "../lib/appointments-api";
 import { fromISODate, minutesToTime, timeToMinutes } from "../lib/date-utils";
@@ -84,6 +84,9 @@ export function useAppointmentForm({
   });
 
   const [error, setError] = useState<string | null>(null);
+  // Día lleno: se pregunta si agendar igual; al confirmar se repite con
+  // allowOverCapacity (a la principal y a las de su grupo).
+  const [dayFull, setDayFull] = useState<{ message: string; input: AppointmentInput } | null>(null);
   // Si el usuario ya tipeó una duración a mano, no la pisamos al cambiar de
   // mascota/tipo de servicio. Antes esto se inferría de "¿el campo tiene
   // algún valor?", lo que rompía el autocompletado en el segundo cambio: al
@@ -219,6 +222,7 @@ export function useAppointmentForm({
           await appointmentsApi.update(c.id, {
             date: input.date,
             startTime: shiftedStart(c.startTime, current.startTime, input.startTime),
+            allowOverCapacity: input.allowOverCapacity,
           });
           moved.push(companions.nameOf(c.petId));
         } catch (err) {
@@ -250,17 +254,20 @@ export function useAppointmentForm({
       onSaved?.(saved);
       onClose();
     },
-    onError: (err: unknown) => {
+    onError: (err: unknown, input) => {
       // La principal ya se guardó: se refresca para mostrarla donde quedó.
       if (err instanceof PartialMoveError) {
         void queryClient.invalidateQueries({ queryKey: ["appointments"] });
       }
-      setError(partialMoveMessage(err, translateAppointmentError));
+      const full = dayFullMessage(err);
+      if (full) setDayFull({ message: full, input });
+      else setError(partialMoveMessage(err, translateAppointmentError));
     },
   });
 
   function onValid(values: AppointmentFormValues) {
     setError(null);
+    setDayFull(null);
     mutation.mutate({
       petId: values.petId,
       date: values.date,
@@ -297,6 +304,14 @@ export function useAppointmentForm({
     submitting: mutation.isPending,
     error,
     clearError: () => setError(null),
+    /** Mensaje de "el día ya está lleno", mientras se espera la confirmación. */
+    dayFull: dayFull?.message ?? null,
+    confirmDayFull: () => {
+      if (!dayFull) return;
+      setDayFull(null);
+      mutation.mutate({ ...dayFull.input, allowOverCapacity: true });
+    },
+    cancelDayFull: () => setDayFull(null),
     handleSubmit: handleSubmit(onValid),
   };
 }
