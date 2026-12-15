@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { AppointmentDetailModal } from "@/modules/shared/components/AppointmentDetailModal";
 import { AppointmentForm } from "@/modules/shared/components/AppointmentForm";
 import { ErrorModal } from "@/modules/shared/components/ErrorModal";
+import { DayFullConfirmModal } from "@/modules/shared/components/DayFullConfirmModal";
 import { Modal, ModalHeader } from "@/modules/shared/components/Modal";
 import { PawPrintsSpinner } from "@/modules/shared/components/PawPrintsSpinner";
 import { WalkingDogLoader } from "@/modules/shared/components/WalkingDogLoader";
@@ -88,6 +89,9 @@ export function AgendaView() {
     submitting: rescheduling,
     error: rescheduleError,
     clearError: clearRescheduleError,
+    dayFull: rescheduleDayFull,
+    confirmDayFull: confirmRescheduleDayFull,
+    cancelDayFull: cancelRescheduleDayFull,
   } = useRescheduleAppointment();
 
   // Confirmación explícita antes de reprogramar por drag-and-drop, a pedido:
@@ -369,6 +373,15 @@ export function AgendaView() {
       ) : null}
 
       {generateYear.open ? <GenerateYearModal g={generateYear} /> : null}
+
+      {rescheduleDayFull ? (
+        <DayFullConfirmModal
+          message={rescheduleDayFull}
+          submitting={rescheduling}
+          onConfirm={confirmRescheduleDayFull}
+          onCancel={cancelRescheduleDayFull}
+        />
+      ) : null}
 
       {rescheduleError ? (
         <ErrorModal

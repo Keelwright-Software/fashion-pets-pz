@@ -1,4 +1,5 @@
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
+import { ApiError } from "../lib/api-client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
@@ -282,6 +283,53 @@ describe("useAppointmentForm — mascotas que van juntas", () => {
       await result.current.handleSubmit({ preventDefault: vi.fn() } as unknown as React.FormEvent);
     });
     await waitFor(() => expect(update).toHaveBeenCalledTimes(1));
+  });
+
+  it("a full day asks first, and confirming moves both over the cap", async () => {
+    const full = new ApiError(
+      409,
+      ['Ese día ya tiene el máximo de 10 mascotas para "Grooming completo".'],
+      "DAY_FULL",
+    );
+    update.mockRejectedValueOnce(full);
+    const { result } = await moveLunaTo("2026-12-11", "13:00");
+    await act(async () => {
+      await result.current.handleSubmit({ preventDefault: vi.fn() } as unknown as React.FormEvent);
+    });
+    await waitFor(() => expect(result.current.dayFull).toMatch(/máximo de 10 mascotas/));
+    expect(result.current.error).toBeNull();
+    act(() => result.current.confirmDayFull());
+    await waitFor(() => expect(update).toHaveBeenCalledTimes(3));
+    expect(update.mock.calls[1]).toEqual([
+      "a1",
+      expect.objectContaining({ date: "2026-12-11", allowOverCapacity: true }),
+    ]);
+    expect(update.mock.calls[2]).toEqual([
+      "a2",
+      { date: "2026-12-11", startTime: "14:00", allowOverCapacity: true },
+    ]);
+  });
+
+  it("cancelling the full-day warning saves nothing", async () => {
+    update.mockRejectedValueOnce(new ApiError(409, ["Ese día ya tiene el máximo."], "DAY_FULL"));
+    const { result } = await moveLunaTo("2026-12-11", "13:00");
+    await act(async () => {
+      await result.current.handleSubmit({ preventDefault: vi.fn() } as unknown as React.FormEvent);
+    });
+    await waitFor(() => expect(result.current.dayFull).not.toBeNull());
+    act(() => result.current.cancelDayFull());
+    expect(result.current.dayFull).toBeNull();
+    expect(update).toHaveBeenCalledTimes(1);
+  });
+
+  it("other rule violations are still errors, not a full-day warning", async () => {
+    update.mockRejectedValueOnce(new ApiError(409, ["Fuera del horario."]));
+    const { result } = await moveLunaTo("2026-12-11", "13:00");
+    await act(async () => {
+      await result.current.handleSubmit({ preventDefault: vi.fn() } as unknown as React.FormEvent);
+    });
+    await waitFor(() => expect(result.current.error).toBe("Fuera del horario."));
+    expect(result.current.dayFull).toBeNull();
   });
 
   it("says which one did not move when the partner is rejected", async () => {
