@@ -51,6 +51,8 @@ export class ApiError extends Error {
   constructor(
     public readonly status: number,
     public readonly messages: string[],
+    /** Código de la regla que falló, si la API lo manda (p. ej. "DAY_FULL"). */
+    public readonly code?: string,
   ) {
     super(messages.join(" "));
     this.name = "ApiError";
@@ -70,6 +72,14 @@ function extractMessages(body: unknown): string[] {
     }
   }
   return ["Ocurrió un error inesperado."];
+}
+
+// Las reglas con código llegan como { message: { message, code } }.
+function extractCode(body: unknown): string | undefined {
+  if (typeof body !== "object" || body === null) return undefined;
+  const { message, code } = body as { message?: unknown; code?: unknown };
+  if (typeof code === "string") return code;
+  return typeof message === "object" ? extractCode(message) : undefined;
 }
 
 const HTTP_NO_CONTENT = 204;
@@ -95,7 +105,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const body = await response.json().catch(() => null);
 
   if (!response.ok) {
-    throw new ApiError(response.status, extractMessages(body));
+    throw new ApiError(response.status, extractMessages(body), extractCode(body));
   }
 
   return body as T;

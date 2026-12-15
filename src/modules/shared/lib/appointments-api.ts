@@ -15,6 +15,8 @@ export interface AppointmentInput {
   serviceType: Appointment["serviceType"];
   serviceId?: string | null;
   flaggedReason?: string | null;
+  /** Agendar aunque el cupo del día esté lleno: la usuaria lo confirmó. */
+  allowOverCapacity?: boolean;
 }
 
 function normalize(record: Appointment): Appointment {

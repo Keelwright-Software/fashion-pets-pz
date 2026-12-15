@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useMutation, useQueryClient, type QueryKey } from "@tanstack/react-query";
 
-import { translateAppointmentError } from "../lib/api-errors";
+import { dayFullMessage, translateAppointmentError } from "../lib/api-errors";
 import { appointmentsApi, type AppointmentInput } from "../lib/appointments-api";
 import { PartialMoveError, partialMoveMessage } from "../lib/pet-groups";
 import { announceVacatedSlot } from "../lib/vacated-slot";
@@ -43,6 +43,10 @@ export interface AppointmentMove {
 export function useRescheduleAppointment() {
   const queryClient = useQueryClient();
   const [error, setError] = useState<string | null>(null);
+  // Día lleno: no es un error, se pregunta si mover igual (por encima del
+  // cupo) y, al confirmar, se repite el mismo movimiento con allowOverCapacity.
+  const [dayFull, setDayFull] = useState<string | null>(null);
+  const last = useRef<{ moves: AppointmentMove[]; onSettled?: () => void } | null>(null);
 
   const mutation = useMutation<Appointment[], unknown, AppointmentMove[], RescheduleContext>({
     mutationFn: async (moves) => {
@@ -69,13 +73,17 @@ export function useRescheduleAppointment() {
       const before = [
         ...new Map(
           previous
-            .flatMap(([, data]) => data ?? [])
+            .flatMap(([, data]) => (Array.isArray(data) ? data : []))
             .filter((appt) => inputs.has(appt.id))
             .map((appt) => [appt.id, appt]),
         ).values(),
       ];
+      // Bajo ["appointments", …] también está el detalle de una cita (un
+      // objeto, no una lista): esas no se tocan, el refetch las pone al día.
       queryClient.setQueriesData<Appointment[]>({ queryKey: ["appointments"] }, (old) =>
-        old?.map((appt) => (inputs.has(appt.id) ? { ...appt, ...inputs.get(appt.id) } : appt)),
+        Array.isArray(old)
+          ? old.map((appt) => (inputs.has(appt.id) ? { ...appt, ...inputs.get(appt.id) } : appt))
+          : old,
       );
       return { previous, before };
     },
@@ -90,7 +98,9 @@ export function useRescheduleAppointment() {
       context?.previous.forEach(([queryKey, data]) => {
         queryClient.setQueryData(queryKey, data);
       });
-      setError(partialMoveMessage(err, translateAppointmentError));
+      const full = dayFullMessage(err);
+      if (full) setDayFull(full);
+      else setError(partialMoveMessage(err, translateAppointmentError));
     },
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: ["appointments"] });
@@ -101,10 +111,26 @@ export function useRescheduleAppointment() {
     /** La primera es la que movió el usuario; las demás, las de su grupo. */
     reschedule: (moves: AppointmentMove[], callbacks?: { onSettled?: () => void }) => {
       setError(null);
+      setDayFull(null);
+      last.current = { moves, onSettled: callbacks?.onSettled };
       mutation.mutate(moves, { onSettled: callbacks?.onSettled });
     },
     submitting: mutation.isPending,
     error,
     clearError: () => setError(null),
+    /** Mensaje de "el día ya está lleno", mientras se espera la confirmación. */
+    dayFull,
+    /** Mueve igual, por encima del cupo (las ya movidas se repiten sin cambios). */
+    confirmDayFull: () => {
+      const pending = last.current;
+      setDayFull(null);
+      if (!pending) return;
+      const moves = pending.moves.map((m) => ({
+        ...m,
+        input: { ...m.input, allowOverCapacity: true },
+      }));
+      mutation.mutate(moves, { onSettled: pending.onSettled });
+    },
+    cancelDayFull: () => setDayFull(null),
   };
 }
