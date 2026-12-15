@@ -1,5 +1,6 @@
 "use client";
 
+import { DayFullConfirmModal } from "./DayFullConfirmModal";
 import { ErrorModal } from "./ErrorModal";
 import { Modal, ModalHeader } from "./Modal";
 import { PawPrintsSpinner } from "./PawPrintsSpinner";
@@ -55,6 +56,9 @@ export function AppointmentForm({
     submitting,
     error,
     clearError,
+    dayFull,
+    confirmDayFull,
+    cancelDayFull,
     handleSubmit,
   } = useAppointmentForm({
     appointment,
@@ -178,6 +182,14 @@ export function AppointmentForm({
         </form>
       </Modal>
       {error && <ErrorModal title="No se pudo guardar" message={error} onClose={clearError} />}
+      {dayFull ? (
+        <DayFullConfirmModal
+          message={dayFull}
+          submitting={submitting}
+          onConfirm={confirmDayFull}
+          onCancel={cancelDayFull}
+        />
+      ) : null}
     </>
   );
 }
