@@ -1,4 +1,4 @@
-import type { ShopConfig } from "../types";
+import type { ShopConfig, Weekday } from "../types";
 import { apiClient, toQueryString } from "./api-client";
 
 // La API serializa las horas como "HH:MM:SS"; el resto del frontend (inputs
@@ -23,6 +23,8 @@ export interface ShopConfigImpact {
     durationMinutes: number;
   }[];
   overCapacityDays: { date: string; count: number }[];
+  /** Días cuyas citas (todos los servicios) superan su cupo del día. */
+  overDayCapDays: { date: string; count: number; max: number; source: "date" | "weekday" }[];
 }
 
 export interface ShopConfigImpactParams {
@@ -30,6 +32,16 @@ export interface ShopConfigImpactParams {
   closeTime?: string;
   maxFullGroomPerDay?: number;
   openWeekdays?: string[];
+  weekdayMaxPets?: Partial<Record<Weekday, number>>;
+}
+
+/** `{ saturday: 5, friday: 3 }` → "saturday:5,friday:3", como lo lee el API. */
+function weekdayCapsQuery(caps: Partial<Record<Weekday, number>> | undefined) {
+  return caps
+    ? Object.entries(caps)
+        .map(([day, n]) => `${day}:${n}`)
+        .join(",")
+    : undefined;
 }
 
 export const shopConfigApi = {
@@ -40,7 +52,11 @@ export const shopConfigApi = {
   impact: (params: ShopConfigImpactParams) =>
     apiClient
       .get<ShopConfigImpact>(
-        `/shop-config/impact${toQueryString({ ...params, openWeekdays: params.openWeekdays?.join(",") })}`,
+        `/shop-config/impact${toQueryString({
+          ...params,
+          openWeekdays: params.openWeekdays?.join(","),
+          weekdayMaxPets: weekdayCapsQuery(params.weekdayMaxPets),
+        })}`,
       )
       .then((impact) => ({
         ...impact,

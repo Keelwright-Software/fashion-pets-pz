@@ -314,6 +314,7 @@ export function buildInitialData(): MockData {
   const shopConfig: MockData["shopConfig"] = {
     maxFullGroomPerDay: 6,
     openWeekdays: ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday"],
+    weekdayMaxPets: {},
     openTime: "09:00",
     closeTime: "18:00",
   };

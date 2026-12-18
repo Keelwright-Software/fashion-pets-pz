@@ -12,7 +12,7 @@ import type { ShopConfigSave } from "./hooks/useShopConfigSave";
 // de la agenda. Compartido por CapacitySection y HoursSection.
 export function ShopConfigSaveModals({ save }: { save: ShopConfigSave }) {
   if (save.pending) {
-    const { outOfHours, overCapacityDays } = save.pending.impact;
+    const { outOfHours, overCapacityDays, overDayCapDays } = save.pending.impact;
     return (
       <Modal onClose={save.cancelPending} blocking>
         <ModalHeader title="Hay citas afectadas por este cambio" />
@@ -43,6 +43,22 @@ export function ShopConfigSaveModals({ save }: { save: ShopConfigSave }) {
               {overCapacityDays.map((d) => (
                 <li key={d.date}>
                   {formatDateLong(d.date)} — {d.count} de grooming completo
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        {overDayCapDays.length > 0 && (
+          <>
+            <p className="modal-body-text">
+              {overDayCapDays.length === 1
+                ? "Este día ya tiene más citas que su nuevo cupo del día:"
+                : `Estos ${overDayCapDays.length} días ya tienen más citas que su nuevo cupo del día:`}
+            </p>
+            <ul className="modal-body-text">
+              {overDayCapDays.map((d) => (
+                <li key={d.date}>
+                  {formatDateLong(d.date)} — {d.count} citas (cupo {d.max})
                 </li>
               ))}
             </ul>
