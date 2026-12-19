@@ -25,7 +25,7 @@ interface PetFormProps {
   pet?: Pet | null;
   owner: Owner;
   existingPets: Pet[];
-  onSaved?: (pet: Pet) => void;
+  onSaved?: (pet: Pet, options: { reschedule: boolean }) => void;
   onClose: () => void;
 }
 
@@ -64,7 +64,7 @@ export function PetForm({ pet = null, owner, existingPets, onSaved, onClose }: P
     confirmDuplicateName,
     futureAppointmentCount,
     keepAppointments,
-    regenerateAppointments,
+    rescheduleAppointments,
     cancelFrequencyConflict,
     handleSubmit,
     control,
@@ -115,17 +115,19 @@ export function PetForm({ pet = null, owner, existingPets, onSaved, onClose }: P
     const plural = futureAppointmentCount === 1 ? "" : "s";
     return (
       <Modal onClose={cancelFrequencyConflict} blocking>
-        <ModalHeader title="¿Mantener o regenerar citas futuras?" />
+        <ModalHeader title="¿Re-programar sus citas?" />
         <p className="modal-body-text">
-          {name} tiene {futureAppointmentCount} cita{plural} futura{plural} generada{plural} con la
-          frecuencia anterior. ¿Qué querés hacer?
+          {name} tiene {futureAppointmentCount} cita{plural} futura{plural} armada{plural} con la
+          frecuencia anterior. Podés re-programarlas con la nueva: se borran sus citas automáticas
+          futuras y se vuelven a agendar en los días más cercanos con lugar. Antes de confirmar vas
+          a ver la vista previa. Las citas cargadas a mano no se tocan.
         </p>
         <div className="modal-actions">
           <button className="btn btn-ghost" onClick={keepAppointments}>
-            Mantener citas existentes
+            Solo guardar
           </button>
-          <button className="btn btn-primary" onClick={regenerateAppointments}>
-            Regenerar citas futuras
+          <button className="btn btn-primary" onClick={rescheduleAppointments}>
+            Guardar y re-programar sus citas
           </button>
         </div>
       </Modal>

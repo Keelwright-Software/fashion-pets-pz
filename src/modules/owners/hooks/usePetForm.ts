@@ -24,20 +24,9 @@ interface UsePetFormArgs {
   // sin paginar) — a diferencia del duplicate-check de useOwnerForm, acá no
   // hay caveat de "solo la página cargada".
   existingPets: Pet[];
-  onSaved?: (pet: Pet) => void;
+  /** `reschedule`: eligió "Guardar y re-programar sus citas" (lo abre quien muestra el form). */
+  onSaved?: (pet: Pet, options: { reschedule: boolean }) => void;
   onClose: () => void;
-}
-
-// Marca un fallo de cancelación parcial al "regenerar" — distinto de un
-// error de guardado normal, así onError puede armar un mensaje específico
-// en vez del genérico de translateApiError().
-class PartialCancelError extends Error {
-  constructor(
-    public readonly failed: number,
-    public readonly total: number,
-  ) {
-    super(`PARTIAL_CANCEL:${failed}/${total}`);
-  }
 }
 
 export function usePetForm({
@@ -118,44 +107,21 @@ export function usePetForm({
   }
 
   const mutation = useMutation({
-    mutationFn: async ({
-      input,
-      cancelFutureAppointments,
-    }: {
-      input: PetInput;
-      cancelFutureAppointments: boolean;
-    }) => {
-      if (cancelFutureAppointments && pet) {
-        const appts = await appointmentsApi.list();
-        const future = appts.filter(
-          (a) => a.petId === pet.id && a.status === "scheduled" && a.date >= TODAY_ISO,
-        );
-        const results = await Promise.allSettled(future.map((a) => appointmentsApi.cancel(a.id)));
-        const failed = results.filter((r) => r.status === "rejected").length;
-        if (failed > 0) {
-          throw new PartialCancelError(failed, future.length);
-        }
-      }
-      return editing ? petsApi.update(pet.id, input) : petsApi.create(input, idempotencyKey);
-    },
-    onSuccess: (saved) => {
+    // `reschedule` no cambia lo que se guarda: después de guardar, quien
+    // muestra el form abre la vista previa de re-programar (2026-12-18).
+    mutationFn: async ({ input }: { input: PetInput; reschedule: boolean }) =>
+      editing ? petsApi.update(pet.id, input) : petsApi.create(input, idempotencyKey),
+    onSuccess: (saved, { reschedule }) => {
       void queryClient.invalidateQueries({ queryKey: ["owners"] });
       void queryClient.invalidateQueries({ queryKey: ["pets", { ownerId }] });
       // La última cita se guarda como cita: refresca agenda y próximas citas.
       void queryClient.invalidateQueries({ queryKey: ["appointments"] });
-      onSaved?.(saved);
+      onSaved?.(saved, { reschedule });
       onClose();
       setStage("form");
     },
     onError: (err: unknown) => {
-      if (err instanceof PartialCancelError) {
-        setError(
-          `Se cancelaron ${err.failed} de ${err.total} citas futuras y la frecuencia no se guardó. ` +
-            `Revisá las citas de ${pet?.name ?? "la mascota"} manualmente antes de reintentar.`,
-        );
-      } else {
-        setError(translateApiError(err));
-      }
+      setError(translateApiError(err));
       setStage("form");
     },
   });
@@ -180,11 +146,14 @@ export function usePetForm({
   async function proceedAfterDuplicateCheck(values: PetFormValues) {
     setError(null);
     const input = buildInput(values);
+    // Grooming completo o cualquier servicio del catálogo: el motor re-programa los dos.
     const frequencyChanged =
-      editing && !sameFrequency(pet.groomingFrequency, input.groomingFrequency);
+      editing &&
+      (!sameFrequency(pet.groomingFrequency, input.groomingFrequency) ||
+        !sameServiceFrequencies(pet.serviceFrequencies ?? [], input.serviceFrequencies ?? []));
 
     if (!frequencyChanged) {
-      mutation.mutate({ input, cancelFutureAppointments: false });
+      mutation.mutate({ input, reschedule: false });
       return;
     }
 
@@ -206,7 +175,7 @@ export function usePetForm({
       setCheckingConflict(false);
     }
 
-    mutation.mutate({ input, cancelFutureAppointments: false });
+    mutation.mutate({ input, reschedule: false });
   }
 
   async function onValid(values: PetFormValues) {
@@ -245,12 +214,12 @@ export function usePetForm({
   // guardando (mismo patrón que confirmDuplicateName).
   function keepAppointments() {
     setStage("form");
-    mutation.mutate({ input: buildInput(getValues()), cancelFutureAppointments: false });
+    mutation.mutate({ input: buildInput(getValues()), reschedule: false });
   }
 
-  function regenerateAppointments() {
+  function rescheduleAppointments() {
     setStage("form");
-    mutation.mutate({ input: buildInput(getValues()), cancelFutureAppointments: true });
+    mutation.mutate({ input: buildInput(getValues()), reschedule: true });
   }
 
   function setFrequency(frequency: GroomingFrequency | null) {
@@ -301,10 +270,19 @@ export function usePetForm({
     confirmDuplicateName,
     futureAppointmentCount,
     keepAppointments,
-    regenerateAppointments,
+    rescheduleAppointments,
     cancelFrequencyConflict: () => setStage("form"),
     handleSubmit: handleSubmit(onValid),
   };
+}
+
+/** Mismas frecuencias por servicio, sin importar el orden. */
+function sameServiceFrequencies(a: ServiceFrequency[], b: ServiceFrequency[]): boolean {
+  if (a.length !== b.length) return false;
+  return a.every((x) => {
+    const other = b.find((y) => y.serviceId === x.serviceId);
+    return other != null && sameFrequency(x.frequency, other.frequency);
+  });
 }
 
 /** Unidad vacía (o número inválido) = sin definir. El schema ya validó el número. */

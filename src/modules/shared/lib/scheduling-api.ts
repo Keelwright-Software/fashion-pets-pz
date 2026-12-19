@@ -54,7 +54,70 @@ export interface SchedulingReport {
   waitlisted?: SchedulingUnplacedNote[];
 }
 
+// Re-programar una mascota (2026-12-18): al cambiar su frecuencia se borran
+// sus citas automáticas futuras y el motor las vuelve a agendar. Va con las
+// que vienen con ella (mismo dueño o pareja/grupo).
+
+export interface PetRef {
+  petId: string;
+  petName: string;
+  ownerName: string;
+}
+
+export interface PetRescheduleExisting extends PetRef {
+  id: string;
+  date: string;
+  /** "Grooming completo" o el nombre del servicio del catálogo. */
+  service: string;
+}
+
+export interface PetRescheduleNew extends PetRef {
+  date: string;
+  service: string;
+  /** Aviso de la cita (corrida de su fecha ideal, va con otra mascota…). */
+  flaggedReason: string | null;
+  /** Si se corrió: qué descartó las fechas anteriores (cupo lleno, bloqueo…). */
+  shiftDetail: string | null;
+}
+
+export interface PetRescheduleUnplaced extends SchedulingPetNote {
+  service: string;
+  dueDate: string;
+  /** Cuántas fechas descartó cada regla. */
+  detail?: string;
+}
+
+export interface PetReschedulePreview {
+  petId: string;
+  /** Años con agenda programada que se re-planifican, desde mañana. */
+  years: number[];
+  /** Las que se re-programan: la mascota y las que vienen con ella. */
+  pets: PetRef[];
+  /** Compañeras con citas cargadas a mano: no se tocan. */
+  kept: PetRef[];
+  toDelete: PetRescheduleExisting[];
+  toCreate: PetRescheduleNew[];
+  unplaced: PetRescheduleUnplaced[];
+  skipped: SchedulingPetNote[];
+}
+
+export interface PetRescheduleReport {
+  petId: string;
+  years: number[];
+  deleted: number;
+  created: number;
+  pets: PetRef[];
+  unplaced: PetRescheduleUnplaced[];
+  waitlisted: SchedulingUnplacedNote[];
+  skipped: SchedulingPetNote[];
+  failed: SchedulingPetNote[];
+}
+
 export const schedulingApi = {
   preview: () => apiClient.get<SchedulingPreview>("/scheduling/preview"),
   run: () => apiClient.post<SchedulingReport>("/scheduling/run", {}),
+  previewPet: (petId: string) =>
+    apiClient.get<PetReschedulePreview>(`/scheduling/pets/${encodeURIComponent(petId)}/preview`),
+  runPet: (petId: string) =>
+    apiClient.post<PetRescheduleReport>(`/scheduling/pets/${encodeURIComponent(petId)}/run`, {}),
 };

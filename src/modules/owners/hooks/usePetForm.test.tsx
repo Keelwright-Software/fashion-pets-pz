@@ -394,7 +394,7 @@ describe("usePetForm", () => {
     expect(result.current.stage).toBe("form");
   });
 
-  it("asks to keep or regenerate future appointments on a frequency change", async () => {
+  it("asks whether to re-program future appointments on a frequency change", async () => {
     listAppointments.mockResolvedValue([
       { id: "a1", petId: REX.id, status: "scheduled", date: "2999-01-01" },
     ]);
@@ -436,37 +436,38 @@ describe("usePetForm", () => {
     expect(cancelAppointment).not.toHaveBeenCalled();
   });
 
-  it("regenerating cancels the future appointments and saves the new frequency", async () => {
-    update.mockResolvedValue({ ...REX, groomingFrequency: { every: 1, unit: "month" } });
-    cancelAppointment.mockResolvedValue({});
+  it("'Guardar y re-programar' saves the frequency without cancelling anything and asks to open the preview", async () => {
+    const saved = { ...REX, groomingFrequency: { every: 15, unit: "day" } };
+    update.mockResolvedValue(saved);
     listAppointments.mockResolvedValue([
       { id: "a1", petId: REX.id, status: "scheduled", date: "2999-01-01" },
     ]);
+    const onSaved = vi.fn();
     const { result } = renderHook(
-      () => usePetForm({ pet: REX, ownerId: "o1", existingPets: [REX], onClose: vi.fn() }),
+      () => usePetForm({ pet: REX, ownerId: "o1", existingPets: [REX], onSaved, onClose: vi.fn() }),
       { wrapper: createWrapper() },
     );
 
-    act(() => result.current.setFrequency({ every: 1, unit: "month" }));
+    act(() => result.current.setFrequency({ every: 15, unit: "day" }));
     await act(async () => {
       await result.current.handleSubmit(fakeSubmitEvent());
     });
-
     await act(async () => {
-      result.current.regenerateAppointments();
+      result.current.rescheduleAppointments();
     });
 
-    await waitFor(() => expect(update).toHaveBeenCalled());
-    expect(cancelAppointment).toHaveBeenCalledWith("a1");
+    await waitFor(() => expect(onSaved).toHaveBeenCalledWith(saved, { reschedule: true }));
+    expect(cancelAppointment).not.toHaveBeenCalled();
   });
 
-  it("reports a partial cancellation failure with a specific message instead of the generic one", async () => {
-    cancelAppointment.mockRejectedValue(new Error("network error"));
+  it("'Solo guardar' saves without asking to re-program", async () => {
+    update.mockResolvedValue(REX);
     listAppointments.mockResolvedValue([
       { id: "a1", petId: REX.id, status: "scheduled", date: "2999-01-01" },
     ]);
+    const onSaved = vi.fn();
     const { result } = renderHook(
-      () => usePetForm({ pet: REX, ownerId: "o1", existingPets: [REX], onClose: vi.fn() }),
+      () => usePetForm({ pet: REX, ownerId: "o1", existingPets: [REX], onSaved, onClose: vi.fn() }),
       { wrapper: createWrapper() },
     );
 
@@ -474,13 +475,35 @@ describe("usePetForm", () => {
     await act(async () => {
       await result.current.handleSubmit(fakeSubmitEvent());
     });
-
     await act(async () => {
-      result.current.regenerateAppointments();
+      result.current.keepAppointments();
     });
 
-    await waitFor(() => expect(result.current.error).toBeTruthy());
-    expect(result.current.error).toContain("1 de 1");
+    await waitFor(() => expect(onSaved).toHaveBeenCalledWith(REX, { reschedule: false }));
+  });
+
+  it("also offers to re-program when only a catalog-service frequency changed", async () => {
+    const withQuick: Pet = {
+      ...REX,
+      groomingFrequency: { every: 1, unit: "month" },
+      avgServiceDuration: 60,
+      serviceFrequencies: [{ serviceId: QUICK.id, frequency: { every: 1, unit: "month" } }],
+    };
+    listAppointments.mockResolvedValue([
+      { id: "a1", petId: REX.id, status: "scheduled", date: "2999-01-01" },
+    ]);
+    const { result } = renderHook(
+      () =>
+        usePetForm({ pet: withQuick, ownerId: "o1", existingPets: [withQuick], onClose: vi.fn() }),
+      { wrapper: createWrapper() },
+    );
+
+    act(() => result.current.setValue("serviceFreq", { [QUICK.id]: { every: "15", unit: "day" } }));
+    await act(async () => {
+      await result.current.handleSubmit(fakeSubmitEvent());
+    });
+
+    expect(result.current.stage).toBe("frequency-conflict");
     expect(update).not.toHaveBeenCalled();
   });
 
