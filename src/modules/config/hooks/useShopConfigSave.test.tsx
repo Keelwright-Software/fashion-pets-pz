@@ -99,6 +99,7 @@ describe("useShopConfigSave", () => {
     expect(result.current.pending?.impact).toEqual({
       outOfHours: [OUT_OF_HOURS],
       overCapacityDays: [],
+      overDayCapDays: [],
     });
     expect(update).not.toHaveBeenCalled();
   });
