@@ -28,6 +28,7 @@ import type { Appointment, Pet } from "@/modules/shared/types";
 
 import { OwnerForm } from "./OwnerForm";
 import { PetForm } from "./PetForm";
+import { PetRescheduleModal } from "./PetRescheduleModal";
 import { useDeleteOwner } from "./hooks/useDeleteOwner";
 import { useDeletePet } from "./hooks/useDeletePet";
 import { useOwnerDetail } from "./hooks/useOwnerDetail";
@@ -50,6 +51,8 @@ export function OwnerDetail({ ownerId }: { ownerId: string }) {
   } = useOwnerDetail(ownerId);
   const [editingOwner, setEditingOwner] = useState(false);
   const [petModal, setPetModal] = useState<"new" | Pet | null>(null);
+  // Después de cambiar la frecuencia: vista previa de re-programar sus citas.
+  const [reschedulePet, setReschedulePet] = useState<Pet | null>(null);
   const [editingAppointment, setEditingAppointment] = useState<Appointment | null>(null);
   const deletePet = useDeletePet();
   const { servicesById } = useServices();
@@ -314,7 +317,17 @@ export function OwnerDetail({ ownerId }: { ownerId: string }) {
           pet={petModal === "new" ? null : petModal}
           owner={owner}
           existingPets={pets}
+          onSaved={(saved, { reschedule }) => {
+            if (reschedule) setReschedulePet(saved);
+          }}
           onClose={() => setPetModal(null)}
+        />
+      )}
+      {reschedulePet && (
+        <PetRescheduleModal
+          petId={reschedulePet.id}
+          petName={reschedulePet.name}
+          onClose={() => setReschedulePet(null)}
         />
       )}
     </section>
