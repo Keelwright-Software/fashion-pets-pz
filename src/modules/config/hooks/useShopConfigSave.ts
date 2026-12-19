@@ -12,18 +12,32 @@ import {
 } from "@/modules/shared/lib/shop-config-api";
 import type { ShopConfig } from "@/modules/shared/types";
 
-export type ImpactKind = "capacity" | "hours";
+export type ImpactKind = "capacity" | "hours" | "dayCap";
 
 // Cada sección solo avisa sobre lo que ella cambia: guardar la capacidad no
-// debería listar citas que ya estaban fuera de horario desde antes.
-function relevantImpact(kind: ImpactKind, impact: ShopConfigImpact): ShopConfigImpact {
-  return kind === "capacity"
-    ? { outOfHours: [], overCapacityDays: impact.overCapacityDays }
-    : { outOfHours: impact.outOfHours, overCapacityDays: [] };
+// debería listar citas que ya estaban fuera de horario desde antes, y el cupo
+// por día de la semana no lista los días con cupo por fecha (no cambian).
+export function relevantImpact(kind: ImpactKind, impact: ShopConfigImpact): ShopConfigImpact {
+  const none: ShopConfigImpact = { outOfHours: [], overCapacityDays: [], overDayCapDays: [] };
+  switch (kind) {
+    case "capacity":
+      return { ...none, overCapacityDays: impact.overCapacityDays };
+    case "hours":
+      return { ...none, outOfHours: impact.outOfHours };
+    case "dayCap":
+      return {
+        ...none,
+        overDayCapDays: (impact.overDayCapDays ?? []).filter((d) => d.source === "weekday"),
+      };
+  }
 }
 
 function hasImpact(impact: ShopConfigImpact): boolean {
-  return impact.outOfHours.length > 0 || impact.overCapacityDays.length > 0;
+  return (
+    impact.outOfHours.length > 0 ||
+    impact.overCapacityDays.length > 0 ||
+    impact.overDayCapDays.length > 0
+  );
 }
 
 // Flujo compartido de guardado de capacidad (HU-4.2) y horario (HU-4.3):

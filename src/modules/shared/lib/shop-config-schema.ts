@@ -35,6 +35,30 @@ export const capacityFormSchema = z.object({
 
 export type CapacityFormValues = z.infer<typeof capacityFormSchema>;
 
+// Cupo del día (2026-12-18): total de mascotas de todos los servicios. Vacío =
+// ese día no tiene cupo propio (el total es la suma de los cupos por servicio).
+const optionalDayCap = z
+  .string()
+  .trim()
+  .superRefine((value, ctx) => {
+    const issue = value === "" ? null : positiveIntegerIssue(value);
+    if (issue) ctx.addIssue({ code: "custom", message: issue });
+  });
+
+export const weekdayCapsFormSchema = z.object({
+  days: z.record(z.string(), optionalDayCap),
+});
+
+export type WeekdayCapsFormValues = z.infer<typeof weekdayCapsFormSchema>;
+
+export const dayCapacityFormSchema = z.object({
+  date: z.string().min(1, "Elegí una fecha."),
+  maxPets: dailyCapField("Ingresá cuántas mascotas se atienden ese día."),
+  label: z.string().trim().max(200, "Máximo 200 caracteres."),
+});
+
+export type DayCapacityFormValues = z.infer<typeof dayCapacityFormSchema>;
+
 const REQUIRED_HOURS = "La apertura y el cierre son obligatorios.";
 
 export const hoursFormSchema = z

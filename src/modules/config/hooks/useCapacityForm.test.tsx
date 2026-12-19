@@ -30,6 +30,7 @@ vi.mock("@/modules/shared/lib/supabase-client", () => ({
 const CONFIG: ShopConfig = {
   maxFullGroomPerDay: 7,
   openWeekdays: ["monday"],
+  weekdayMaxPets: {},
   openTime: "09:00",
   closeTime: "18:00",
 };

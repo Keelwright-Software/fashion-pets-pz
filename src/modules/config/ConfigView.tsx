@@ -11,13 +11,15 @@ import { shopConfigApi } from "@/modules/shared/lib/shop-config-api";
 import type { Service, ShopConfig } from "@/modules/shared/types";
 
 import { BlackoutsSection } from "./BlackoutsSection";
+import { DayCapacitySection } from "./DayCapacitySection";
 import { useCapacityForm } from "./hooks/useCapacityForm";
 import { useHoursForm } from "./hooks/useHoursForm";
 import { ServicesSection } from "./ServicesSection";
 import { ShopConfigSaveModals } from "./ShopConfigSaveModals";
 
 // "Configuración de Tienda" (Épica 4) contra la API real — capacidad
-// (HU-4.2), horario (HU-4.3) y períodos de bloqueo (HU-4.1).
+// (HU-4.2), cupo del día por día de la semana y por fecha (2026-12-18),
+// horario (HU-4.3) y períodos de bloqueo (HU-4.1).
 export function ConfigView() {
   const configQuery = useQuery({ queryKey: ["shop-config"], queryFn: shopConfigApi.get });
 
@@ -44,6 +46,7 @@ export function ConfigView() {
       ) : (
         <>
           <CapacitySection config={configQuery.data} />
+          <DayCapacitySection config={configQuery.data} />
           <HoursSection config={configQuery.data} />
         </>
       )}
