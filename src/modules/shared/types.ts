@@ -113,8 +113,26 @@ export interface ShopConfig {
   maxFullGroomPerDay: number;
   /** Días de la semana que se atiende (por defecto lunes a sábado). */
   openWeekdays: Weekday[];
+  /**
+   * Cupo del día por día de la semana: total de mascotas de todos los
+   * servicios (`{ saturday: 5 }`). El día que no está no tiene cupo propio.
+   */
+  weekdayMaxPets: Partial<Record<Weekday, number>>;
   openTime: string;
   closeTime: string;
+}
+
+/**
+ * Cupo del día para una fecha puntual (gana sobre el del día de la semana).
+ * `scheduledCount`: citas agendadas ese día; si supera `maxPets` el día ya
+ * está pasado (nada se mueve solo).
+ */
+export interface DayCapacityOverride {
+  id: string;
+  date: string;
+  maxPets: number;
+  label: string | null;
+  scheduledCount: number;
 }
 
 export interface MockData {
