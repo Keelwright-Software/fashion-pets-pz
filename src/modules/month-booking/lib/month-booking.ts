@@ -1,5 +1,4 @@
 import { DAY_LABEL } from "@/modules/shared/lib/labels";
-import { MONTH_NAMES } from "@/modules/shared/lib/date-utils";
 import { weekdayOfISO } from "@/modules/shared/lib/open-days";
 import type { MonthBookingItem, MonthBookingResult } from "@/modules/shared/lib/month-booking-api";
 import type { Weekday } from "@/modules/shared/types";
@@ -13,19 +12,6 @@ export interface DraftEntry {
   serviceId: string;
   /** Motivo por el que el servidor no la pudo agendar en el último envío. */
   error?: string;
-}
-
-/** "2027-01" → "Enero 2027". */
-export function monthLabel(month: string): string {
-  const [year, m] = month.split("-").map(Number);
-  return `${MONTH_NAMES[m - 1]} ${year}`;
-}
-
-/** Suma meses a "AAAA-MM". */
-export function shiftMonth(month: string, delta: number): string {
-  const [year, m] = month.split("-").map(Number);
-  const index = year * 12 + (m - 1) + delta;
-  return `${Math.floor(index / 12)}-${String((index % 12) + 1).padStart(2, "0")}`;
 }
 
 /** Texto sin tildes ni mayúsculas: "martin" encuentra a "Martín". */

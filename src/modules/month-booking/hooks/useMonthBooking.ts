@@ -18,7 +18,6 @@ import {
   applyResults,
   fixedDayWarning,
   matchesSearch,
-  shiftMonth,
   toBatchItems,
   type DraftEntry,
 } from "../lib/month-booking";
@@ -37,7 +36,7 @@ interface Outcome {
 export function useMonthBooking() {
   const queryClient = useQueryClient();
   const todayIso = toISODate(new Date());
-  const [month, setMonth] = useState(todayIso.slice(0, 7));
+  const [year, setYear] = useState(todayIso.slice(0, 4));
   const [search, setSearch] = useState("");
   // Mascotas que el Admin sumó a mano: quedan en la lista aunque no tengan fecha.
   const [added, setAdded] = useState<ReadonlySet<string>>(new Set());
@@ -45,15 +44,15 @@ export function useMonthBooking() {
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const nextKey = useRef(0);
 
-  const monthQuery = useQuery({
-    queryKey: ["month-booking", month],
-    queryFn: () => monthBookingApi.month(month),
+  const yearQuery = useQuery({
+    queryKey: ["month-booking", year],
+    queryFn: () => monthBookingApi.year(year),
   });
   const configQuery = useQuery({ queryKey: ["shop-config"], queryFn: shopConfigApi.get });
   const { activeServices } = useServices();
 
-  const allPets = useMemo(() => monthQuery.data?.pets ?? [], [monthQuery.data]);
-  // La lista del mes: a las que les toca, más las que tienen fechas en el
+  const allPets = useMemo(() => yearQuery.data?.pets ?? [], [yearQuery.data]);
+  // La lista del año: a las que les toca, más las que tienen fechas en el
   // borrador o se agregaron a mano. La búsqueda la filtra y además ofrece
   // agregar las que coinciden pero no están.
   const listed = useMemo(() => {
@@ -62,7 +61,7 @@ export function useMonthBooking() {
     const byId = new Map(allPets.map((p) => [p.petId, p]));
     const top = [...added].reverse().flatMap((id) => byId.get(id) ?? []);
     const rest = allPets.filter(
-      (p) => !added.has(p.petId) && (p.dueThisMonth || drafted.has(p.petId)),
+      (p) => !added.has(p.petId) && (p.dueInPeriod || drafted.has(p.petId)),
     );
     return [...top, ...rest];
   }, [allPets, entries, added]);
@@ -87,12 +86,12 @@ export function useMonthBooking() {
 
   const items = toBatchItems(entries);
   const openWeekdays = configQuery.data?.openWeekdays;
-  // El mínimo del date picker: hoy, o el 1 del mes si el mes es futuro.
-  const start = monthQuery.data?.start;
+  // El mínimo del date picker: hoy, o el 1/1 si el año es futuro.
+  const start = yearQuery.data?.start;
   const minDate = start && start > todayIso ? start : todayIso;
 
-  function changeMonth(delta: number) {
-    setMonth((m) => shiftMonth(m, delta));
+  function changeYear(delta: number) {
+    setYear((y) => String(Number(y) + delta));
     setEntries([]);
     setAdded(new Set());
     setSearch("");
@@ -135,8 +134,8 @@ export function useMonthBooking() {
   }
 
   return {
-    month,
-    changeMonth,
+    year,
+    changeYear,
     search,
     setSearch,
     pets,
@@ -144,12 +143,12 @@ export function useMonthBooking() {
     addable,
     canSearchToAdd: search.trim().length >= MIN_ADD_SEARCH,
     addPet,
-    loading: monthQuery.isPending,
-    loadError: monthQuery.isError,
-    reload: () => void monthQuery.refetch(),
+    loading: yearQuery.isPending,
+    loadError: yearQuery.isError,
+    reload: () => void yearQuery.refetch(),
     services: activeServices,
     minDate,
-    maxDate: monthQuery.data?.end,
+    maxDate: yearQuery.data?.end,
     entriesFor: (petId: string) => entries.filter((e) => e.petId === petId),
     addEntry,
     updateEntry,
