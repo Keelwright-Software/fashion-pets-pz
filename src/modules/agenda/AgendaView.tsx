@@ -24,6 +24,7 @@ import {
 import type { Appointment } from "@/modules/shared/types";
 
 import { GenerateYearModal } from "./GenerateYearModal";
+import { RescheduleAgendaModal } from "./RescheduleAgendaModal";
 import { DEFAULT_OPEN_WEEKDAYS } from "@/modules/shared/lib/open-days";
 import type { WaitingEntry } from "@/modules/shared/lib/waiting-list-api";
 import { RbcCalendar, type PendingMove } from "./RbcCalendar";
@@ -35,6 +36,7 @@ import { listDays, listYear } from "./lib/agenda-list";
 import { VIEW_TABS, useAgendaView } from "./hooks/useAgendaView";
 import { useAgendaData } from "./hooks/useAgendaData";
 import { useGenerateYear } from "./hooks/useGenerateYear";
+import { useRescheduleAgenda } from "./hooks/useRescheduleAgenda";
 
 // Puerto de la pantalla Agenda (screen-header + agenda-toolbar +
 // #calendar-root) de docs/prototype/prototype.html + renderAgenda() de
@@ -74,6 +76,7 @@ export function AgendaView() {
   } = useAgendaData(view, anchor, anchorDate, weekDays);
 
   const generateYear = useGenerateYear();
+  const rescheduleAgenda = useRescheduleAgenda();
   const { servicesById } = useServices();
   const openWeekdays = shopConfig?.openWeekdays ?? DEFAULT_OPEN_WEEKDAYS;
 
@@ -208,6 +211,9 @@ export function AgendaView() {
           {/* El año real lo decide el servidor (zona de Costa Rica); esto es solo la etiqueta. */}
           <button className="btn btn-secondary" onClick={generateYear.start}>
             Programar agenda {new Date().getFullYear() + 1}
+          </button>
+          <button className="btn btn-secondary" onClick={rescheduleAgenda.start}>
+            Re-programar agenda
           </button>
           <button
             className="btn btn-primary"
@@ -373,6 +379,7 @@ export function AgendaView() {
       ) : null}
 
       {generateYear.open ? <GenerateYearModal g={generateYear} /> : null}
+      {rescheduleAgenda.open ? <RescheduleAgendaModal r={rescheduleAgenda} /> : null}
 
       {rescheduleDayFull ? (
         <DayFullConfirmModal
