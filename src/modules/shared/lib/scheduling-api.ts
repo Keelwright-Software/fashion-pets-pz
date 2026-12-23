@@ -113,9 +113,42 @@ export interface PetRescheduleReport {
   failed: SchedulingPetNote[];
 }
 
+// Re-programar toda la agenda (2026-12-21): borra solo las automáticas futuras
+// sin editar y el motor las vuelve a agendar. Las manuales, las automáticas
+// movidas o editadas a mano y las mascotas con agenda cargada a mano no se tocan.
+
+export interface AgendaReschedulePreview {
+  /** Años con agenda programada que se re-planifican, desde mañana. */
+  years: number[];
+  toDelete: number;
+  toCreate: number;
+  /** Mascotas que se re-programan. */
+  pets: number;
+  /** Automáticas movidas o editadas a mano que se respetan. */
+  edited: number;
+  /** Mascotas con citas cargadas a mano: no se tocan. */
+  kept: PetRef[];
+  byService?: SchedulingServiceCount[];
+  unplaced: PetRescheduleUnplaced[];
+  skipped: SchedulingPetNote[];
+}
+
+export interface AgendaRescheduleReport {
+  years: number[];
+  deleted: number;
+  created: number;
+  kept: PetRef[];
+  unplaced: PetRescheduleUnplaced[];
+  waitlisted: SchedulingUnplacedNote[];
+  skipped: SchedulingPetNote[];
+  failed: SchedulingPetNote[];
+}
+
 export const schedulingApi = {
   preview: () => apiClient.get<SchedulingPreview>("/scheduling/preview"),
   run: () => apiClient.post<SchedulingReport>("/scheduling/run", {}),
+  previewAgenda: () => apiClient.get<AgendaReschedulePreview>("/scheduling/reschedule/preview"),
+  runAgenda: () => apiClient.post<AgendaRescheduleReport>("/scheduling/reschedule/run", {}),
   previewPet: (petId: string) =>
     apiClient.get<PetReschedulePreview>(`/scheduling/pets/${encodeURIComponent(petId)}/preview`),
   runPet: (petId: string) =>
